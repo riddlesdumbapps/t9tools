@@ -1,0 +1,13 @@
+# The apps this kit knows. You only need to edit this to add a new app.
+# Name | start of the file name in the apps folder | package name | permissions the kit turns on
+Launchpad|Launchpad|com.t9tools.launchpad|
+Weigh-In|Weigh-In|com.t9tools.weighin|POST_NOTIFICATIONS
+To-Do|To-Do|com.t9tools.todo|POST_NOTIFICATIONS
+Nutrition Buddy|Nutrition-Buddy|com.t9tools.nutrition|POST_NOTIFICATIONS
+Pocketbook|Pocketbook|com.t9tools.pocketbook|POST_NOTIFICATIONS
+Sidekick|Sidekick|com.t9tools.sidekick|
+Tapedeck|Tapedeck|com.t9tools.tapedeck|READ_MEDIA_AUDIO,READ_MEDIA_IMAGES
+Pigeon|Pigeon|com.t9tools.pigeon|POST_NOTIFICATIONS
+Dumb Mining|Dumb-Mining|ca.riddlesdumbapps.dumbdigger|
+Dumb Snake|Dumb-Snake|ca.riddlesdumbapps.dumbsnake|
+Dumb Bricks|Dumb-Bricks|ca.riddlesdumbapps.dumbbricks|

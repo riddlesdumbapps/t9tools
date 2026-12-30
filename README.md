@@ -16,7 +16,9 @@ Apps for keypad phones, made to be used without a touch screen. Everything works
 The games, Dumb Snake and Dumb Bricks, are in [riddlesdumbapps](https://github.com/riddlesdumbapps/riddlesdumbapps).
 
 ## Install
-Download the APKs from [Releases](https://github.com/riddlesdumbapps/t9tools/releases) and install them from a computer with `adb install -r <file>.apk`.
+The easiest way is the [starter kit](starter-kit): one download that puts everything on the phone from a computer.
+
+Or one app at a time: download the APKs from [Releases](https://github.com/riddlesdumbapps/t9tools/releases) and install them from a computer with `adb install -r <file>.apk`.
 
 ## Build
 Each folder has its own README and, except for Pigeon, a `build.sh`. There is no Gradle and no Android Studio: on Ubuntu, a handful of apt packages named at the top of `build.sh`. Without your own signing key you get a test build, which can't update an official one.

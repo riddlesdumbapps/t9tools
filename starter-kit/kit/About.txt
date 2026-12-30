@@ -1,0 +1,23 @@
+X320 Starter Kit 1.1
+
+Made for the Sonim XP3+ 5G (X320). Runs on Windows 10/11, Mac and Ubuntu.
+apps.txt lists the apps. setup.ps1 does the work on Windows, setup.sh on Mac and Ubuntu.
+A log of the last run is kept on the computer; the kit shows where if something fails.
+
+Google's phone tools (adb) are not in the kit, because Google's terms don't allow passing
+them on. The kit downloads them from Google and keeps them for next time:
+  Windows  %LOCALAPPDATA%\X320StarterKit
+  Mac      ~/Library/Application Support/X320StarterKit
+  Ubuntu   ~/.local/share/x320-starter-kit
+On Ubuntu the kit may add /etc/udev/rules.d/70-x320-starter-kit.rules, after asking.
+Delete these at any time.
+
+Licences and source code
+- Pigeon is a changed version of Signal for Android and is not made or approved by Signal.
+  AGPL-3.0. Our changes and build steps are in Pigeon-0.2.0-source.zip, next to this file,
+  and at github.com/riddlesdumbapps/t9tools, folder pigeon.
+  Like Signal itself, each version stops working after about 90 days. This one lasts until
+  about 18 March 2027, so look for a newer kit before then.
+- Dumb Snake and Dumb Bricks are GPL-3.0. Source: github.com/riddlesdumbapps/riddlesdumbapps
+- Sidekick's built-in voices may be shared free with credit, not sold. Credits are inside the
+  app. Source (GPL parts included): github.com/riddlesdumbapps/t9tools, folder sidekick
