@@ -13,7 +13,7 @@ Apps for keypad phones, made to be used without a touch screen. Everything works
 | [Pocketbook](pocketbook) | Spending, budgets and receipt scanning | 2.0 |
 | [Sidekick](sidekick) | Ask a question out loud, hear a short answer | 1.7.1 |
 
-The games, Dumb Snake and Dumb Bricks, are in [riddlesdumbapps](https://github.com/riddlesdumbapps/riddlesdumbapps).
+The games, Dumb Mining, Dumb Snake and Dumb Bricks, are in [riddlesdumbapps](https://github.com/riddlesdumbapps/riddlesdumbapps).
 
 ## Install
 The easiest way is the [starter kit](starter-kit): one download that puts everything on the phone from a computer.
