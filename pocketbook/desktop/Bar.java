@@ -1,0 +1,2 @@
+package com.t9tools.pocketbook;
+public class Bar { public static void main(String[] a) throws Exception { Sim.X320 = true; Sim s = new Sim(480, 806, Shots.sample()); s.app.s.coach = true; s.shot(a[0] + "/bar0.png"); s.keys("s3"); for (int i = 0; i < App.M_BAR; i++) s.keys("D"); s.shot(a[0] + "/bar1.png"); s.keys("R"); s.shot(a[0] + "/bar2.png"); System.out.println(String.join(" | ", s.app.phoneWords())); for (int i = 0; i < 4 && s.app.screen != 0; i++) s.keys("B"); s.shot(a[0] + "/bar3.png"); System.out.println(String.join(" | ", s.app.phoneWords())); } }

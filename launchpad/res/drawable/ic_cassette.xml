@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Shell with the window and the line around the head opening cut out, then the two reels. Edges sit on whole units so the Nostalgic dots stay clean. -->
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M3 4h18c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H3c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM7 7a3 3 0 0 0 0 6h10a3 3 0 0 0 0-6zM8 16l-2 4h1.5l1.5-3h6l1.5 3H18l-2-4z"/>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M7 8a2 2 0 0 0 0 4a2 2 0 0 0 0-4zM7 9a1 1 0 0 1 0 2a1 1 0 0 1 0-2zM17 8a2 2 0 0 0 0 4a2 2 0 0 0 0-4zM17 9a1 1 0 0 1 0 2a1 1 0 0 1 0-2zM10.5 9h3v2h-3z"/>
+</vector>

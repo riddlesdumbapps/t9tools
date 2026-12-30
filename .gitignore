@@ -1,0 +1,12 @@
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+*password*
+KEY-INFO*
+.tools/
+out/
+node_modules/
+local.properties
+nutrition-buddy/assets/*.pack

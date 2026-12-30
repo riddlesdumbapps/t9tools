@@ -1,0 +1,2 @@
+package com.t9tools.weighin;
+public class Use { public static void main(String[] a) throws Exception { Sim.X320 = true; Sim s = new Sim(480, 806); s.data = Sim.demo(s.today, 60, 200, -.1, 3, true); s.start(); String p = a[0] + "/use"; s.shot(p + "0.png"); s.keys("194"); s.shot(p + "1.png"); s.keys("s2"); s.shot(p + "2.png"); s.keys("s2 s1"); s.shot(p + "3.png"); s.keys("s2 1 9"); s.shot(p + "4.png"); s.keys("s3 s3 s3 D D D D D OK"); s.shot(p + "5.png"); } }

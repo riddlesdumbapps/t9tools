@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.t9tools.launchpad"
+    android:versionCode="28" android:versionName="1.0.3">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+
+    <!-- Listing, badging and naming every installed app -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
+    <!-- Status row: Wi-Fi, mobile network type, Bluetooth -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.READ_BASIC_PHONE_STATE"/>
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <!-- Speed dial and voicemail. Asked for the first time a call action is used. -->
+    <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <!-- Finding people by name or number while dialling. Optional. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <!-- The next event on the home screen. Optional, asked for when chosen in settings. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <!-- Quick settings page: Wi-Fi state, and brightness if the user allows it in settings -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <!-- Lets the ringer action reach full silent, if the user allows it in settings -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
+    <!-- The push-to-talk button: stay awake while it is being held, and buzz when it has been held long enough -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+
+    <application android:label="Launchpad" android:icon="@mipmap/icon" android:allowBackup="true"
+        android:theme="@style/Launcher">
+        <activity android:name=".HomeActivity" android:exported="true" android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true" android:stateNotNeeded="true" android:resumeWhilePausing="true"
+            android:excludeFromRecents="true" android:screenOrientation="portrait" android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Makes this, not the push-to-talk entry below, what "Open Launchpad" opens -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.INFO"/>
+            </intent-filter>
+        </activity>
+        <!-- Both are switched on when something is assigned to the push-to-talk button -->
+        <activity android:name=".PttActivity" android:exported="true" android:enabled="false" android:label="Launchpad PTT"
+            android:launchMode="singleTask" android:taskAffinity="com.t9tools.launchpad.ptt" android:excludeFromRecents="true" android:theme="@style/Unseen">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <receiver android:name=".PttReceiver" android:exported="true" android:enabled="false">
+            <intent-filter android:priority="999">
+                <action android:name="com.sonim.intent.action.PTT_KEY_DOWN"/>
+                <action android:name="com.sonim.intent.action.PTT_KEY_UP"/>
+                <action android:name="android.intent.action.PTT.down"/>
+                <action android:name="android.intent.action.PTT.up"/>
+            </intent-filter>
+        </receiver>
+        <service android:name=".NoteService" android:exported="true" android:label="Launchpad notifications"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

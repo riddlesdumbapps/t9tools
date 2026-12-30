@@ -1,0 +1,2 @@
+package com.t9tools.weighin;
+public class Bar { public static void main(String[] a) throws Exception { Sim.X320 = true; Sim s = new Sim(480, 806); s.data = Sim.demo(s.today, 60, 200, -.1, 3, true); s.start(); s.shot(a[0] + "/bar0.png"); s.keys("s3 D D D D D D D"); s.shot(a[0] + "/bar1.png"); s.keys("R"); s.shot(a[0] + "/bar2.png"); System.out.println(String.join(" | ", s.app.phoneWords())); for (int i = 0; i < 4 && s.app.screen != 0; i++) s.keys("B"); s.shot(a[0] + "/bar3.png"); System.out.println(String.join(" | ", s.app.phoneWords())); } }

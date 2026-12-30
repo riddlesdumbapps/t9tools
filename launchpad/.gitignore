@@ -1,0 +1,6 @@
+out/
+.tools/
+Launchpad.apk
+*.keystore
+*.jks
+*.idsig

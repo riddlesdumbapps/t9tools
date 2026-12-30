@@ -1,0 +1,30 @@
+package com.t9tools.todo;
+import java.util.*;
+public class Checks { static int bad; static void ok(boolean b, String m) { if (!b) { bad++; System.out.println("FAIL " + m); } }
+  static String names(Sim s) { StringBuilder b = new StringBuilder(); for (Store.TodoList l : s.app.s.lists) b.append(l.name).append(" "); return b.toString(); }
+  static String p(String s) { Store.TodoList l = Message.parse(s); StringBuilder b = new StringBuilder(l.name + "|"); for (Store.Item i : l.items) b.append(i.text).append('|'); return b.toString(); }
+  static void eq(String a, String b) { ok(a.equals(b), a + " != " + b); }
+  public static void main(String[] z) {
+    eq(p("milk, eggs, bread"), "|Milk|Eggs|Bread|"); eq(p("Shop:\nmilk\neggs"), "Shop|Milk|Eggs|"); eq(p("- milk\n- 2 eggs"), "|Milk|2 eggs|"); eq(p("\u2610 Milk\n\u2610 Eggs"), "|Milk|Eggs|"); eq(p("[ ] a\n[x] b"), "|A|B|"); eq(p("3 apples\n2 pears"), "|3 apples|2 pears|");
+    // our own message round trips
+    Sim s = new Sim(480, 806); s.add("milk", "2 eggs", "caf\u00e9 cr\u00e8me", "Mom\u2019s card"); s.keys("U U U OK"); s.app.s.showDone = true; String m = Message.build(s.app.cur(), true, true); eq(p(m), "Groceries|2 eggs|Caf\u00e9 cr\u00e8me|Mom's card|"); ok(m.contains("Already done: Milk"), m); ok(Message.parts(m) == 1, "parts");
+    ok(Message.parts("a".length() == 1 ? new String(new char[160]).replace('\0', 'a') : "") == 1 && Message.parts(new String(new char[161]).replace('\0', 'a')) == 2 && Message.parts("\u2610" + new String(new char[70]).replace('\0', 'a')) == 2, "count");
+    // two digit numbers, bounce, reload, re-adding
+    s = new Sim(240, 296); for (int i = 1; i <= 12; i++) s.add("Item " + i); s.keys("# OK"); ok(s.sent.contains("12. Item 12"), "12");
+    s.app.key(App.OK); s.app.key(App.OK); ok(s.app.cur().items.get(s.app.row).done, "bounce"); String d = s.data; s.app = Sim.calm(new App(s)); s.app.cur(); eq(Store.load(d).save(), d); s.add("item 12"); ok(!s.app.cur().find("Item 12").done && s.app.cur().items.size() == 12, "comes back");
+    // straight after adding, the list must answer to every key
+    s = new Sim(480, 806); s.add("milk", "eggs"); ok(s.app.row == 1, "cursor on new item"); s.keys("U OK"); ok(s.app.cur().items.get(0).done, "tick after add"); s.keys("#"); ok(s.app.screen == App.SHARE, "# after add"); s.keys("B 0"); ok(s.app.screen == App.MENU, "0 after add"); s.keys("B *"); ok(s.app.screen == App.EDIT, "* after add"); s.keys("B"); ok(s.app.screen == App.LIST && s.field == null, "back"); s.keys("*"); s.type("EGGS"); s.keys("OK"); ok(s.app.dlg != null && s.app.cur().items.size() == 2, "duplicate"); s.keys("OK");
+    s = new Sim(480, 806); s.add("call the plumber"); s.keys("# OK"); eq(s.sent, "Here is my list titled Groceries\n\n1. Call the plumber\n\nLet me know when this gets taken care of"); eq(p(s.sent), "Groceries|Call the plumber|");
+    s.add("milk"); s.keys("# OK"); eq(s.sent, "Here is my list titled Groceries\n\n1. Call the plumber\n2. Milk\n\nLet me know when any of these items are completed"); eq(p(s.sent), "Groceries|Call the plumber|Milk|"); s.keys("# U U OK D D OK"); ok(!s.sent.contains("Let me know"), "ask off");
+    eq(Store.load("todo\t1\nL\tOld\nI\t1\t4\tBread\n").lists.get(0).items.get(0).text, "Bread");
+    // most recently changed on top, pins above that, and it all survives a restart and an older save file
+    s = new Sim(480, 806); s.add("milk"); s.keys("B"); for (String x : new String[]{"Cabin", "Work"}) { s.keys("*"); s.type(x); s.keys("OK B"); } eq(names(s), "Work Cabin Groceries Today "); ok(s.app.row == 0, "stays on the open list");
+    s.keys("D D OK B"); eq(names(s), "Work Cabin Groceries Today "); ok(s.app.row == 2, "looking doesn't reorder"); s.keys("OK OK B"); eq(names(s), "Groceries Work Cabin Today "); s.keys("D D D #"); eq(names(s), "Today Groceries Work Cabin "); ok(s.app.row == 0, "cursor follows pin");
+    s.keys("D D OK *"); s.type("eggs"); s.keys("OK B"); eq(names(s), "Today Work Groceries Cabin "); ok(s.app.row == 1, "row"); s.app = Sim.calm(new App(s)); s.keys("B"); eq(names(s), "Today Work Groceries Cabin "); s.keys("U #"); eq(names(s), "Work Groceries Cabin Today ");
+    s.data = "todo\t1\nS\topen\t1\nL\tA\nL\tB\n"; s.app = Sim.calm(new App(s)); s.keys("B"); eq(names(s), "A B "); ok(s.app.row == 1, "old file");
+    s = new Sim(480, 806); ok(s.app.s.look == 2, "new people start with Material You"); s.app.s.look = 0; s.keys("B D D D D OK OK"); ok(s.app.s.look == 1, "dark on"); s.keys("B"); s.app = Sim.calm(new App(s)); ok(s.app.s.look == 1, "dark kept"); ok((s.draw().getRGB(3, 700) & 0xFFFFFF) == 0x121212, "dark page"); s.keys("B D D D D OK L"); ok(s.app.s.look == 0 && s.app.dlg == null, "light again"); s.keys("R R R D R"); ok(s.app.s.look == 3 && s.app.s.color == 1, "colour"); s.app = Sim.calm(new App(s)); ok(s.app.s.look == 3 && s.app.s.color == 1, "colour kept"); ok(Store.load("todo\t1\nS\tdark\t1\nL\tA\n").look == 1 && Store.load("todo\t1\nS\tdark\t0\nL\tA\n").look == 0, "people updating keep their look");
+    s = new Sim(480, 806); s.add("milk"); s.fail = true; s.keys("# OK"); ok(s.app.dlg != null, "no sms app");
+    ok(Store.load("garbage\nL\nI\tx").lists.isEmpty(), "damaged");
+    String[] pool = {"milk", "eggs", "supercalifragilisticexpialidociousandthensome", "call the plumber about the kitchen sink before Friday afternoon", "x", "2", "", " ", "caf\u00e9"};
+    for (int q = 0; q < 80; q++) { Random r = new Random(q); s = new Sim(q % 2 == 0 ? 480 : 240, q % 2 == 0 ? 806 : 296); for (int i = 0; i < 4000; i++) { s.t += r.nextInt(500); if (s.field != null && r.nextInt(3) == 0) { s.type(pool[r.nextInt(pool.length)]); if (s.field.length() > 200) { s.field = ""; s.app.typed(""); } } s.app.key(r.nextInt(18)); if (i % 4 == 0) s.draw(); if (r.nextInt(60) == 0) s.app.received(pool[r.nextInt(pool.length)] + (r.nextBoolean() ? "\n1. a\n2. b" : "")); if (r.nextInt(50) == 0) s.app.resume(); if (r.nextInt(300) == 0) { s.field = null; s.app = Sim.calm(new App(s)); } ok((s.field != null) == (s.app.screen == App.EDIT), "editor sync"); } }
+    System.out.println("failures: " + bad); } }

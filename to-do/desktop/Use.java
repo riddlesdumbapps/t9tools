@@ -1,0 +1,2 @@
+package com.t9tools.todo;
+public class Use { public static void main(String[] a) throws Exception { Sim.X320 = true; Sim s = new Sim(480, 806); s.add("Milk", "Eggs", "Bread"); String p = a[0] + "/use"; s.shot(p + "0.png"); s.keys("s1"); s.type("co"); s.shot(p + "1.png"); s.keys("s3 s2"); s.shot(p + "2.png"); s.keys("B s3 D s2"); s.shot(p + "3.png"); s.keys("s2 B"); s.shot(p + "4.png"); s.keys("s1 OK"); s.app.received("a, b"); s.app.s.look = 1; s.shot(p + "5.png"); } }

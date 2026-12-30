@@ -1,0 +1,2 @@
+package com.t9tools.nutrition;
+public class Use { public static void main(String[] a) throws Exception { Sim.X320 = true; Sim s = new Sim(480, 806, null); s.app.resume(); String p = a[0] + "/use"; s.keys("s1"); s.shot(p + "0.png"); s.app.scanned(68100902426L); s.keys("1 s1 5"); s.shot(p + "1.png"); s.keys("s2 s2"); s.type("banan"); s.keys("D"); s.shot(p + "2.png"); s.keys("B"); s.shot(p + "3.png"); s.keys("B s2"); s.shot(p + "4.png"); s.keys("B D D D OK"); s.app.s.dark = true; s.shot(p + "5.png"); } }

@@ -1,0 +1,2 @@
+package com.t9tools.pocketbook;
+public class Use { public static void main(String[] a) throws Exception { Sim s = new Sim(480, 806, Shots.sample()); s.app.s.coach = true; s.app.resume(); String p = a[0] + "/use"; s.keys("D"); s.shot(p + "0.png"); s.keys("OK"); s.shot(p + "1.png"); s.keys("D"); s.shot(p + "2.png"); s.keys("B U 40 OK 5"); s.shot(p + "3.png"); s.keys("s2 1600 s1 s2 1"); s.app.s.dark = true; s.shot(p + "4.png"); s.keys("s2 U U U U U U U D OK"); s.shot(p + "5.png"); } }

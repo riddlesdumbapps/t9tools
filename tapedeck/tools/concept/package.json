@@ -1,0 +1,27 @@
+{
+  "name": "concept",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/bebas-neue": "^6.0.0",
+    "@fontsource/caveat": "^6.0.1",
+    "@fontsource/dm-serif-display": "^6.0.0",
+    "@fontsource/monoton": "^6.0.0",
+    "@fontsource/permanent-marker": "^6.0.0",
+    "@fontsource/righteous": "^6.0.0",
+    "@fontsource/rubik": "^6.0.0",
+    "@fontsource/space-mono": "^6.0.1",
+    "@fontsource/syne": "^6.0.0",
+    "@fontsource/vt323": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

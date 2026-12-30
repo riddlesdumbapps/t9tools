@@ -1,0 +1,4 @@
+*.keystore
+*.apk
+out/
+phone-test/work/

@@ -1,0 +1,2 @@
+package com.t9tools.weighin;
+public class Note { public static void main(String[] a) throws Exception { Sim.X320 = true; Sim.FRESH = true; Sim s = new Sim(480, 806); s.data = Sim.demo(s.today, 60, 200, -.1, 3, true); s.start(); s.app.resume(); s.shot(a[0] + "/n0.png"); s.keys("OK s3 D D D D D D"); s.shot(a[0] + "/n1.png"); s.app.guide.tour(); for (int i = 0; i < 11; i++) s.keys("OK"); s.shot(a[0] + "/n2.png"); s.keys("OK"); s.shot(a[0] + "/n3.png"); } }

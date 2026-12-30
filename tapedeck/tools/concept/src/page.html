@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tapedeck looks</title><meta name="claude:search" content="A playable concept of Tapedeck, a cassette-style music player for a keypad phone. Flick through cassette jackets in 3D, take a tape out, watch the reels turn and flip it, in three looks: Midnight, Hi-Fi and Daylight."><style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0}body{background:#0c0c10;color:#eee;font-family:Rubik,sans-serif;overflow:hidden}
+#ph{position:relative;width:480px;height:854px;overflow:hidden;background:#080414}
+#ph>*{position:absolute}canvas#gl{left:0;top:0;width:480px;height:854px}
+#bgd{inset:0}
+[data-t=midnight] #bgd{background:radial-gradient(420px 260px at 50% 535px,rgba(190,50,170,.55),transparent 70%),linear-gradient(#0a0520 0,#1a0a3c 40%,#4a1466 62.4%,#080414 62.6%)}
+[data-t=midnight].playing #bgd{background:radial-gradient(400px 240px at 50% 395px,color-mix(in srgb,var(--c1) 55%,transparent),transparent 72%),linear-gradient(#0a0520 0,#1a0a3c 30%,#3a1258 47%,#080414 47.3%)}
+[data-t=hifi] #bgd{background:radial-gradient(420px 330px at 34% 160px,#9a6338,#3a2213 70%,#24140b)}
+[data-t=daylight] #bgd{background:linear-gradient(160deg,color-mix(in srgb,var(--day) 72%,#fff),var(--day));transition:none}
+#shape{inset:0;display:none}[data-t=daylight] #shape{display:block}
+#sb{left:0;right:0;top:0;height:36px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:600;color:#fff}
+#sb svg{height:18px;vertical-align:-2px;margin-right:7px}[data-t=daylight] #sb{color:#23222b}
+#browse{left:0;right:0;bottom:52px;height:196px;text-align:center;color:#fff;padding:0 20px;display:flex;flex-direction:column;justify-content:center}
+#bt{font-size:35px;font-weight:600;line-height:1.1;letter-spacing:-.3px}#ba{font-size:25px;margin-top:6px;opacity:.92}#bm{font-size:20px;margin-top:12px;opacity:.72;display:flex;justify-content:center;gap:18px}
+[data-t=daylight] #browse{color:#23222b;height:216px}[data-t=hifi] #browse{display:none}
+.noart #ba{opacity:1;color:#ffc861}[data-t=daylight].noart #ba{color:#a3341b}
+#play{left:0;right:0;bottom:52px;color:#fff;opacity:0}
+[data-t=midnight] #play{top:418px;padding:0 24px}[data-t=daylight] #play{top:470px;padding:0 28px;color:#23222b}[data-t=hifi] #play{top:432px;padding:0 24px;color:#2b2118}
+#pt{font-size:35px;font-weight:600;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pa{font-size:22px;margin-top:7px;opacity:.85;white-space:nowrap}
+#pb{height:8px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:20px}#pbf{height:100%;border-radius:4px;background:linear-gradient(90deg,#35d6ff,#ff4f86);position:relative}#pbf:after{content:"";position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+#ptm{display:flex;justify-content:space-between;font-size:20px;margin-top:12px;font-variant-numeric:tabular-nums}#side{font-weight:600}
+#nx{font-size:20px;margin-top:14px;opacity:.8}#nx b{font-weight:600}
+#eq{width:432px;height:112px;margin-top:16px;display:none}[data-t=midnight] #eq{display:block}
+#vus,#cnt{display:none}[data-t=hifi] #vus{display:flex;gap:14px;margin-bottom:14px}[data-t=hifi] #cnt{display:inline-flex;gap:3px;position:absolute;right:24px;top:158px;background:#15100c;padding:4px;border-radius:6px;box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.6)}
+#cnt b{display:block;width:23px;height:32px;line-height:32px;text-align:center;font-size:22px;color:#fff;background:linear-gradient(#111,#3b352f 50%,#111);border-radius:2px;font-weight:600}
+.vu{flex:1;border-radius:9px;background:#fbe6b4;box-shadow:inset 0 0 26px rgba(214,120,20,.65),inset 0 3px 6px rgba(0,0,0,.45),0 0 0 4px #221a14,0 2px 0 4px rgba(255,255,255,.55);overflow:hidden;height:130px}
+[data-t=hifi] #pt{font-size:31px;padding-right:96px;color:#231a12}[data-t=hifi] #pa{font-size:21px;opacity:1;color:#43352a;margin-top:12px}[data-t=hifi] #pb{background:#3a3028;height:10px;box-shadow:0 1px 0 rgba(255,255,255,.6);margin-top:14px}[data-t=hifi] #pbf{background:#e4572e}[data-t=hifi] #nx{display:block;opacity:1;color:#43352a;margin-top:10px}
+[data-t=daylight] #pb{background:rgba(35,34,43,.18)}[data-t=daylight] #pbf{background:#23222b}[data-t=daylight] #pt{font-size:44px;font-weight:600;letter-spacing:-1px;white-space:normal;line-height:1.02;margin-bottom:10px}
+[data-t=daylight] #pbf:after{background:var(--c1);border:3px solid #23222b}
+#soft{left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:22px;font-weight:600}
+#soft span{padding:6px 16px;border-radius:20px;min-width:104px;text-align:center}
+[data-t=midnight] #soft{color:#fff;background:#080414}[data-t=midnight] #soft span{background:rgba(255,255,255,.10)}[data-t=midnight] #sk2{background:linear-gradient(90deg,#ff3fa4,#a14bff)!important}
+[data-t=hifi] #soft{background:#1d110a;color:#f6e3c5}[data-t=hifi] #sk2{background:#e4572e;color:#fff}
+[data-t=daylight] #soft{color:#23222b}[data-t=daylight] #soft span{background:rgba(255,255,255,.6)}[data-t=daylight] #sk2{background:#23222b!important;color:#fff}
+[data-t=hifi].playing #sb{color:#231a12}
+.fd{inset:36px 0 52px;background:linear-gradient(#150b30,#080414);color:#fff;padding:14px 20px}.fd[hidden]{display:none}.fd h2{font-size:32px;font-weight:600;letter-spacing:-.3px}.fd p{font-size:21px;line-height:1.35;opacity:.82;margin-top:6px}
+.rw{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:14px;margin-top:10px;font-size:24px;min-height:74px}.rw small{display:block;font-size:19px;opacity:.75;margin-top:3px}.rw.on{background:linear-gradient(90deg,#ff3fa4,#a14bff);font-weight:600}.rw.on small{font-weight:400;opacity:.95}.rw:not(.on){background:rgba(255,255,255,.07)}.rw em{margin-left:auto;font-style:normal;opacity:.85;font-size:21px}
+.th{display:flex;gap:8px;margin-left:auto}.th canvas{border-radius:6px;width:44px;height:44px}
+#cars{position:relative;height:392px;margin:20px -20px 0;overflow:hidden}#cars canvas{position:absolute;border-radius:8px}#fc0{left:72px;top:14px;width:336px;height:336px;outline:4px solid #ff4fae;outline-offset:5px}#fc1,#fc2{width:250px;height:250px;top:57px;opacity:.5}#fc1{left:-214px}#fc2{left:444px}
+#side2{display:none}body.live{height:100vh;display:flex;align-items:center;justify-content:center;gap:36px}body.live #ph{border-radius:26px;box-shadow:0 0 0 10px #22222a,0 30px 80px #000;flex:none;zoom:var(--z,1)}body.live #side2{display:block;width:260px;font-size:16px;line-height:1.5}
+#side2 h1{font-size:28px;margin-bottom:6px}#side2 p{color:#b9b9c4}#side2 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}#side2 button{font:600 16px Rubik,sans-serif;color:#fff;background:#2a2a34;border:0;border-radius:10px;padding:12px 6px;cursor:pointer}#side2 button:hover{background:#3a3a48}#side2 button:focus-visible{outline:3px solid #35d6ff}#side2 button[aria-pressed=true]{background:#fff;color:#111}#side2 .w{grid-column:span 3}
+@media(max-width:640px){body.live{flex-direction:column;gap:14px}body.live #side2{width:min(92vw,340px)}#side2 p,#side2 h1{display:none}#side2 .g{margin-top:8px}}
+#soft span:empty{visibility:hidden}</style></head><body data-t="midnight"><div id="ph"><div id="bgd"></div>
+<svg id="shape" viewBox="0 0 480 854"><g opacity=".55"><circle cx="58" cy="118" r="74" fill="#fff" opacity=".55"/><path d="M330 90l22 24 22-24 22 24 22-24 22 24 22-24" stroke="var(--c1)" stroke-width="9" fill="none"/><path d="M392 806a60 60 0 0 1 120 0z" fill="var(--c1)"/><circle cx="24" cy="742" r="44" fill="var(--c2)" opacity=".7"/></g></svg>
+<canvas id="gl"></canvas>
+<div id="sb"><span><svg viewBox="0 0 24 20" fill="currentColor"><path d="M1 15h4v5H1zM7 11h4v9H7zM13 6h4v14h-4zM19 1h4v19h-4z"/></svg>LTE</span><span>84% <svg viewBox="0 0 34 18" style="margin:0 0 0 4px;height:17px"><rect x="1" y="1" width="28" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="4" width="18" height="10" rx="1.5" fill="currentColor"/><rect x="30" y="6" width="3" height="6" rx="1" fill="currentColor"/></svg>&nbsp; 1:02</span></div>
+<div id="browse"><div id="bt"></div><div id="ba"></div><div id="bm"><span id="bn"></span><span id="bp"></span></div></div>
+<div id="play"><div id="vus">VUL VUR</div><div id="pt"></div><div id="pa"></div><div id="cnt"></div><canvas id="eq" width="432" height="112"></canvas><div id="pb"><div id="pbf"></div></div><div id="ptm"><span id="tc"></span><span id="side"></span><span id="tl"></span></div><div id="nx">Next: <b id="pn"></b></div></div>
+<div class="fd" id="find1" hidden><h2>Cover art</h2><p>3 of your 9 albums have no cover.</p>
+<div class="rw on"><div>Find missing covers<small>Looks online for 3 albums</small></div></div>
+<div class="rw"><div>Pick for one album</div><div class="th"><canvas id="fm0" width="88" height="88"></canvas><canvas id="fm1" width="88" height="88"></canvas><canvas id="fm2" width="88" height="88"></canvas></div></div>
+<div class="rw"><div>Ask me before saving</div><em>On</em></div><div class="rw"><div>Only on Wi-Fi</div><em>On</em></div><div class="rw"><div>Save cover in album folder<small>music / Album / cover.jpg</small></div><em>On</em></div></div>
+<div class="fd" id="find2" hidden><h2>Is this the right cover?</h2><p>Album 1 of 3</p><div id="cars"><canvas id="fc1" width="500" height="500"></canvas><canvas id="fc2" width="500" height="500"></canvas><canvas id="fc0" width="672" height="672"></canvas></div><div style="text-align:center"><h2>Slow Rivers</h2><p>Juniper Vale · 8 songs</p><p style="opacity:.65">Left and right for other covers · 2 of 4</p></div></div>
+<div id="soft"><span id="sk1"></span><span id="sk2"></span><span id="sk3"></span></div></div>
+<div id="side2"><h1>Tapedeck</h1><p>Three looks to try. Use the arrow keys, Enter to play or pause, F to flip the tape and Backspace to go back. Keys 1, 2 and 3 change the look. The albums are made up and there is no sound yet.</p>
+<div class="g"><button data-k="1">Midnight</button><button data-k="2">Hi-Fi</button><button data-k="3">Daylight</button><button data-k="ArrowLeft" aria-label="Previous tape">&#9664;</button><button data-k="Enter">OK</button><button data-k="ArrowRight" aria-label="Next tape">&#9654;</button><button data-k="f">Flip</button><button data-k="Backspace" style="grid-column:span 2">Back to tapes</button></div></div>
+<script>
+(function(){function m(id,l){var t='';for(var i=0;i<=10;i++){var a=(-46+i*8.6)*Math.PI/180,r=82,x=100+Math.sin(a)*r,y=118-Math.cos(a)*r,r2=i%2?88:93,c=i>7?'#c8281c':'#2b2118';t+='<line x1="'+x+'" y1="'+y+'" x2="'+(100+Math.sin(a)*r2)+'" y2="'+(118-Math.cos(a)*r2)+'" stroke="'+c+'" stroke-width="'+(i>7?4:2.4)+'"/>'}
+return '<svg class="vu" id="'+id+'" viewBox="0 12 200 112" preserveAspectRatio="xMidYMid slice"><path d="M'+(100+Math.sin(-.803)*82)+' '+(118-Math.cos(.803)*82)+'A82 82 0 0 1 '+(100+Math.sin(.698)*82)+' '+(118-Math.cos(.698)*82)+'" fill="none" stroke="#2b2118" stroke-width="2"/>'+t+'<text x="100" y="86" text-anchor="middle" font-size="19" font-weight="600" font-family="Rubik" fill="#2b2118">'+l+'</text><g class="nd"><line x1="100" y1="118" x2="100" y2="30" stroke="#a61c12" stroke-width="2.6"/></g><circle cx="100" cy="122" r="13" fill="#221a14"/></svg>'}
+document.getElementById('vus').innerHTML=m('vl','LEFT')+m('vr','RIGHT')})()
+</script><script>/*JS*/</script><script>
+window.ready=C.init(document.getElementById('gl'),new URLSearchParams(location.search).get('t')).then(function(){if(!/still/.test(location.search)){document.body.classList.add('live');
+function fit(){var n=innerWidth<=640;document.body.style.setProperty('--z',Math.min(1,(innerHeight-(n?190:48))/854,(innerWidth-40)/480))}fit();addEventListener('resize',fit);
+var bs=[].slice.call(document.querySelectorAll('[data-k]'));function mark(){bs.slice(0,3).forEach(function(b,i){b.setAttribute('aria-pressed',C.st.theme===['midnight','hifi','daylight'][i])})}mark();
+bs.forEach(function(b){b.addEventListener('click',function(){C.key(b.dataset.k);mark();b.blur()})});addEventListener('keyup',mark);addEventListener('keydown',function(e){if(/Arrow| |Enter/.test(e.key))e.preventDefault();C.key(e.key)});var l=0;requestAnimationFrame(function f(t){C.step(Math.min(.05,(t-l)/1000||0));l=t;requestAnimationFrame(f)})}})
+</script></body></html>

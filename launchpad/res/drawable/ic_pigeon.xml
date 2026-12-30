@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Head, chest and tail with the eye and the edge of the folded wing cut out, then the feet. -->
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M12.4 6.4C12.4 4 14.1 2.3 16.3 2.3C18.3 2.3 19.8 3.7 20.1 5.5L23 7L20 8C20.9 9.3 21.3 10.7 21.3 12.2C21.3 16 18 18.7 14 18.7L9 18.7L2 21.6L0.9 19.2L6 14.2C8.4 11.9 12.4 10.6 12.4 6.4zM16.6 4.8a1.05 1.05 0 1 0 .01 0zM16.9 10.9C16.5 13.7 13.4 15.5 8.3 15.6C12.6 17.4 18.4 16 18.5 11.2z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11.4 18.5h1.4v2.1h1.7v1.3h-3.1zM15.4 18.2h1.4v2.4h1.7v1.3h-3.1z"/>
+</vector>

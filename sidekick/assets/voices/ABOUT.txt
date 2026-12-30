@@ -1,0 +1,7 @@
+What Sidekick's built-in voices are made of
+- sherpa-onnx 1.12.26 (Apache 2.0, github.com/k2-fsa/sherpa-onnx), which includes ONNX Runtime (MIT), piper-phonemize (MIT) and
+  eSpeak NG (GPL 3.0 or later, github.com/espeak-ng/espeak-ng). espeak.zip is the English part of eSpeak NG's data.
+- hfc_female: a Piper voice (github.com/rhasspy/piper) trained on NICT's Hi-Fi-CAPTAIN recordings, CC BY-NC-SA 4.0: free to share with credit, not for sale.
+- joe: a Piper voice trained on recordings released by Nabu Casa under CC0.
+Both were fine-tuned from Piper's lessac voice. Their weights were stored at 16 bits by tools/halve.py; nothing else was changed.
+Because of eSpeak NG, anyone who is given Sidekick must also be able to get its source code.
