@@ -109,6 +109,16 @@
   "sha256": "a38eb7949e11c25d31013c265f7c07eb887b062246f2e14337bac9716863c51e",
   "size": 119775
  },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/atlas-0.1.0/Atlas-0.1.0.apk": {
+  "abi": "arm64-v8a",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 1,
+  "own": "0.1.0",
+  "pkg": "com.t9tools.atlas",
+  "sdk": 26,
+  "sha256": "abf17a2585c2da0168451f21151686a020e7a0904d39eabce2f02f1f5cfcb5f5",
+  "size": 128309563
+ },
  "https://github.com/riddlesdumbapps/t9tools/releases/download/t9tools-2.0.1/T9Tools-2.0.1.apk": {
   "abi": "",
   "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
