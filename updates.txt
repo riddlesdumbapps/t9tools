@@ -1,6 +1,18 @@
 t9tools 1
 # The newest version of every app, for the T9Tools app. Written by updater/make-updates.py; don't edit it by hand.
 
+app com.t9tools.updater
+name T9Tools
+version 2.0.1
+code 4
+sdk 26
+size 161102
+sha256 b56f4d1c41f2c53464850dcaadc7e7ee7c73cc9bb212305b114b33555120e790
+url https://github.com/riddlesdumbapps/t9tools/releases/download/t9tools-2.0.1/T9Tools-2.0.1.apk
+date 2027-01-01
+about Keeps the T9Tools apps up to date
+new The softkey labels now sit at the very bottom, with no empty strip under them
+
 app com.t9tools.launchpad
 name Launchpad
 version 1.0.3

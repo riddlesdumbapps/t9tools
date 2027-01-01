@@ -109,6 +109,16 @@
   "sha256": "a38eb7949e11c25d31013c265f7c07eb887b062246f2e14337bac9716863c51e",
   "size": 119775
  },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/t9tools-2.0.1/T9Tools-2.0.1.apk": {
+  "abi": "",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 4,
+  "own": "2.0.1",
+  "pkg": "com.t9tools.updater",
+  "sdk": 26,
+  "sha256": "b56f4d1c41f2c53464850dcaadc7e7ee7c73cc9bb212305b114b33555120e790",
+  "size": 161102
+ },
  "https://github.com/riddlesdumbapps/t9tools/releases/download/tapedeck-0.5.0/Tapedeck-0.5.0.apk": {
   "abi": "",
   "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
