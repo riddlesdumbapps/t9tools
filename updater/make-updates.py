@@ -134,4 +134,4 @@ def main():
         L += ["new " + n for n in e["new"]] + ["was %d %s" % w for w in sorted(e["was"].items())]
     t = "\n".join(L + ["", "end", ""]); old = open(OUT).read() if os.path.exists(OUT) else ""
     open(OUT, "w").write(t); json.dump(seen, open(SEEN, "w"), indent=1, sort_keys=True); print("updates.txt", "is the same" if t == old else "changed", "-", t.count("\napp "), "apps")
-main()
+if __name__ == "__main__": main()

@@ -1,5 +1,5 @@
 # Keeps updates.txt, the list the T9Tools app reads, in step with the releases.
-# Runs when a release is published or edited, once a day for the apps by other makers, and by hand from the Actions tab.
+# Runs when a release is published or edited, once a day for the apps by other makers, after publish.yml, and by hand from the Actions tab.
 name: Update list
 on:
   release:
@@ -7,6 +7,7 @@ on:
   schedule:
     - cron: "17 9 * * *"
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: write
 concurrency: update-list

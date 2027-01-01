@@ -1,0 +1,32 @@
+# Makes a release from a branch named publish/<tag>, which updater/publish.py sends. An ordinary push never publishes anything.
+# The branch is main plus one commit with publish/title.txt, publish/notes.md and the APKs. It's deleted once the release is out.
+name: Publish
+on:
+  push:
+    branches: ["publish/**"]
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check that it's main plus the files, and that phones will accept them
+        run: |
+          git merge-base --is-ancestor HEAD^ origin/main
+          test -z "$(git diff --name-only HEAD^ HEAD | grep -v '^publish/')"
+          python3 updater/publish.py check
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME#publish/}"
+          gh release create "$tag" publish/*.apk --target "$(git rev-parse HEAD^)" --title "$(cat publish/title.txt)" --notes-file publish/notes.md --latest=false
+          git push origin --delete "$GITHUB_REF_NAME"
+  # a release made by a workflow doesn't start other workflows, so the list is updated from here
+  list:
+    needs: release
+    uses: ./.github/workflows/updates.yml

@@ -35,6 +35,12 @@ Publish a release here with the APK in it, named like `To-Do-1.8.apk`. That's al
 
 Use a colon after the version. More lines can go under it, indented and starting with a dash. A file signed with the wrong key stops the list from being changed.
 
+Or without the website: commit and push the app's source first, then
+
+    python3 updater/publish.py send to-do-1.8 "To-Do 1.8" notes.md To-Do-1.8.apk
+
+This checks the files (right key, higher version code, a line about what's new) and sends them on a branch named `publish/to-do-1.8`. `.github/workflows/publish.yml` checks them again, makes the release, deletes the branch and updates the list. It's public at once. Files over 100 MB, such as the starter kit, don't fit through Git and still need the website. These releases are not marked as the latest one, because the games page links to that for Dumb Mining.
+
 By hand: `python3 updater/make-updates.py`, then commit `updates.txt` and `updater/seen.json`.
 
 A new app of ours gets in by itself; give it a name and a few words in `APPS` in `make-updates.py`. An app by another maker needs a line in `Trust.java`, one in `OTHERS` and one under `queries` in the manifest, so also a new version of this app.
