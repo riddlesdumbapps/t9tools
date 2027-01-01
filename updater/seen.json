@@ -1,0 +1,132 @@
+{
+ "https://github.com/riddlesdumbapps/riddlesdumbapps/releases/download/v1.0/Dumb-Bricks-v1.0.4.apk": {
+  "abi": "",
+  "cert": "a4b635a3082bdd499c854f762fe528763b10a5e4d936676c4a3ae7a1c1b4ca63",
+  "code": 4,
+  "own": "1.0.4",
+  "pkg": "ca.riddlesdumbapps.dumbbricks",
+  "sdk": 26,
+  "sha256": "3050575020d7e0fe49124cc9246a1d9c70ae2273be0ba71cad3a2617f92b0dda",
+  "size": 99217
+ },
+ "https://github.com/riddlesdumbapps/riddlesdumbapps/releases/download/v1.0/Dumb-Snake-v1.0.4.apk": {
+  "abi": "",
+  "cert": "a4b635a3082bdd499c854f762fe528763b10a5e4d936676c4a3ae7a1c1b4ca63",
+  "code": 4,
+  "own": "1.0.4",
+  "pkg": "ca.riddlesdumbapps.dumbsnake",
+  "sdk": 26,
+  "sha256": "adbe6a011e13abb97bc6607aec70f36df584eeb9790890e29c9464bae1912f9d",
+  "size": 86800
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Dumb-Mining-v3.0.apk": {
+  "abi": "",
+  "cert": "a4b635a3082bdd499c854f762fe528763b10a5e4d936676c4a3ae7a1c1b4ca63",
+  "code": 9,
+  "own": "3.0",
+  "pkg": "ca.riddlesdumbapps.dumbdigger",
+  "sdk": 26,
+  "sha256": "2f044fb35fa224ad0416f402f3e0a1e312cd9229bf4cb2f7431f683e26ab2b2a",
+  "size": 513278
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Launchpad-1.0.3.apk": {
+  "abi": "",
+  "cert": "0bb94b9170e8166ecf405010fd6f06e5e7a2e042847d5c799da5ef4b89791f93",
+  "code": 28,
+  "own": "1.0.3",
+  "pkg": "com.t9tools.launchpad",
+  "sdk": 26,
+  "sha256": "f0e55dc091ef17dbf31be24f2e1f933b0eeae76dad45ad19f58e9c2ecfef6425",
+  "size": 585445
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Nutrition-Buddy-4.0.apk": {
+  "abi": "",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 19,
+  "own": "4.0",
+  "pkg": "com.t9tools.nutrition",
+  "sdk": 24,
+  "sha256": "4fb01a7fcc05744cf9d3042af5b0af05ef48730fbfce00fbe1011c1999fe8ad0",
+  "size": 30938199
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Pigeon-0.2.0.apk": {
+  "abi": "arm64-v8a",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 180001,
+  "own": "8.40.2",
+  "pkg": "com.t9tools.pigeon",
+  "sdk": 23,
+  "sha256": "a53cf9a64853afaec824a812ca56a3758fdf4e97f0be21ef3c44735fe1179d9b",
+  "size": 74925561
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Pocketbook-2.0.apk": {
+  "abi": "",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 7,
+  "own": "2.0",
+  "pkg": "com.t9tools.pocketbook",
+  "sdk": 24,
+  "sha256": "383d425cd06b5ee5e34a542d712d402c64d2321a9c4cfa7cf087175344d0bd85",
+  "size": 6378722
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Sidekick-1.7.1.apk": {
+  "abi": "arm64-v8a armeabi-v7a",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 9,
+  "own": "1.7.1",
+  "pkg": "com.t9tools.sidekick",
+  "sdk": 24,
+  "sha256": "aa54436054871b30e5a618717b3cfee7a9d9171868a6dc18cbd4242f9860141e",
+  "size": 77309310
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Tapedeck-0.4.1.apk": {
+  "abi": "",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 5,
+  "own": "0.4.1",
+  "pkg": "com.t9tools.tapedeck",
+  "sdk": 26,
+  "sha256": "9de7196de0df42351b70430a086824f9d453d964cb222922deb8606e19d92a16",
+  "size": 464572
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/To-Do-1.7.apk": {
+  "abi": "",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 8,
+  "own": "1.7",
+  "pkg": "com.t9tools.todo",
+  "sdk": 24,
+  "sha256": "96441aee640a49ba2e962602c8a1d91b75c0824a1c20eb850872f3aa06691f5b",
+  "size": 74719
+ },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Weigh-In-2.1.apk": {
+  "abi": "",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 9,
+  "own": "2.1",
+  "pkg": "com.t9tools.weighin",
+  "sdk": 24,
+  "sha256": "a38eb7949e11c25d31013c265f7c07eb887b062246f2e14337bac9716863c51e",
+  "size": 119775
+ },
+ "https://github.com/sspanak/tt9/releases/download/v65.0/tt9-v65.0.apk": {
+  "abi": "",
+  "cert": "57f09ab8dcfedbb63fa309362fedbbb0d8026cada8b2dc78ff00057f98c6020b",
+  "code": 1671,
+  "own": "65.0",
+  "pkg": "io.github.sspanak.tt9",
+  "sdk": 24,
+  "sha256": "6100312636ee163e71c70e62558b2918d8d7ecebefd4904a860480bc8ed084eb",
+  "size": 2779519
+ },
+ "https://github.com/theScrabi/Parakeetype/releases/download/v0.7.0/parakeetype.apk": {
+  "abi": "arm64-v8a armeabi-v7a x86 x86_64",
+  "cert": "2bbe35a932d87f8408bdb6e3ab86fc43f42d362c4093388825d82c81bb167bd6",
+  "code": 1700,
+  "own": "0.7.0",
+  "pkg": "org.schabi.parakeetype",
+  "sdk": 31,
+  "sha256": "da220f82632fd7e49b44908f95b3362d12ac1d84b5315985e3931e8e8928fb06",
+  "size": 63093197
+ }
+}

@@ -1,0 +1,36 @@
+# T9Tools
+
+Keeps the T9Tools apps up to date on the phone itself, without a computer. Made for the Sonim XP3+ 5G (X320) and its keys: D-pad, OK, Back and the three soft keys. It can also install the T9Tools apps that aren't on the phone yet, and two apps by other makers that work well on it: the [TT9 keyboard](https://github.com/sspanak/tt9) and [Parakeetype](https://github.com/theScrabi/Parakeetype), straight from their own pages.
+
+## How it works
+1. `updates.txt`, at the top of this repository, lists the newest version of every app. The app fetches it when it's opened and once a day (or week, or never).
+2. "Update all" downloads what's newer than what's on the phone. A download that breaks off goes on where it stopped.
+3. Each file has to match the size and SHA-256 in the list, be the right app and version, and be signed with its maker's key. Those keys are in `Trust.java`, inside the app, so not even someone who could change the list could get anything else installed.
+4. Android installs it. It asks the user the first time for each app; after that it usually doesn't (Android 12 and up).
+
+Nothing is ever sent, apart from the requests for these files.
+
+## First install
+From a computer, like the other apps, and with the switch Android wants turned on at the same time:
+
+    adb install -r T9Tools-1.0.apk
+    adb shell appops set com.t9tools.updater REQUEST_INSTALL_PACKAGES allow
+
+Without the second line the app opens Android's own screen for it. On a plain Android 14 that screen's switch can't be reached with the arrows, only with a Tab key. Apps put on with `adb install -r -i com.t9tools.updater <file>.apk` can be updated without a question from the start.
+
+## Publishing an update
+Publish a release here with the APK in it, named like `To-Do-1.8.apk`. That's all: `.github/workflows/updates.yml` then rewrites the list, usually within minutes. To say what's new, put a line like this in the release's text:
+
+    - To-Do 1.8: lists can have their own colour
+
+Use a colon after the version. More lines can go under it, indented and starting with a dash. A file signed with the wrong key stops the list from being changed.
+
+By hand: `python3 updater/make-updates.py`, then commit `updates.txt` and `updater/seen.json`.
+
+A new app of ours gets in by itself; give it a name and a few words in `APPS` in `make-updates.py`. An app by another maker needs a line in `Trust.java`, one in `OTHERS` and one under `queries` in the manifest, so also a new version of this app.
+
+## Code
+- `core/` the screens, plain Java with no Android code; `android/` the phone side: `Net` (downloads), `Work` (updating), `Daily` (the daily look and its notification), `Phone` (what's installed)
+- `build.sh` builds the APK. `KEYSTORE=<file> KEYPASS=<password> ./build.sh`
+- `test.sh` runs the checks on a computer and leaves pictures of every screen in `out/shots`
+- New version: raise `versionCode` and `versionName` in the manifest and `VERSION` in `App.java`

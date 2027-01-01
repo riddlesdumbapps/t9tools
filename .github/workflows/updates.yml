@@ -1,0 +1,30 @@
+# Keeps updates.txt, the list the T9Tools app reads, in step with the releases.
+# Runs when a release is published or edited, once a day for the apps by other makers, and by hand from the Actions tab.
+name: Update list
+on:
+  release:
+    types: [released, edited, deleted]
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update-list
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 updater/make-updates.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          git add updates.txt updater/seen.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the list of versions"
+          git pull --rebase
+          git push

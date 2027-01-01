@@ -1,0 +1,61 @@
+package com.t9tools.updater;
+
+import android.content.Context;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
+/** Everything that goes online: the list, and the files it names. Nothing is ever sent. */
+final class Net {
+    static String LIST = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/updates.txt";
+    /** Something went wrong, in words for the user. */
+    static final class Trouble extends IOException { Trouble(String m) { super(m); } }
+    interface Progress { void at(long got); boolean stop(); }
+
+    private static HttpURLConnection open(String url, long from) throws IOException {
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection(); h.setConnectTimeout(20000); h.setReadTimeout(30000); h.setUseCaches(false); h.setRequestProperty("User-Agent", "T9Tools"); h.setRequestProperty("Accept-Encoding", "identity");
+        if (from > 0) h.setRequestProperty("Range", "bytes=" + from + "-"); return h;
+    }
+    static String text(InputStream i, int most) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; for (int n; (n = i.read(b)) > 0; ) { o.write(b, 0, n); if (o.size() > most) throw new IOException("too long"); } return new String(o.toByteArray(), StandardCharsets.UTF_8);
+    }
+    private static Trouble answer(int c) { return new Trouble(c == 429 || c == 403 || c >= 500 ? "GitHub is busy right now. Try again in a few minutes." : c == 404 ? "GitHub doesn't have it right now. Try again later." : "GitHub answered with an error (" + c + "). Try again later."); }
+
+    /** Fetches the list and keeps it. Null when that worked, or what went wrong. */
+    static String check(Context c) {
+        HttpURLConnection h = null;
+        try {
+            h = open(LIST, 0); int r = h.getResponseCode(); if (r != 200) throw answer(r); String t; try (InputStream i = h.getInputStream()) { t = text(i, 1 << 20); }
+            if (Catalog.parse(t) == null) throw new Trouble("The answer wasn't the list. Does this Wi-Fi need you to sign in first?"); Phone.saveList(c, t); return null;
+        } catch (Trouble e) { return e.getMessage(); } catch (IOException e) { return offline(c); } finally { if (h != null) h.disconnect(); }
+    }
+    static String offline(Context c) {
+        android.net.NetworkInfo n = ((android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+        return n == null || !n.isConnected() ? "You're not online. Turn on Wi-Fi or mobile data." : "Couldn't reach GitHub. Check your connection and try again.";
+    }
+
+    /** Brings a file in, going on from where an earlier try stopped, and checks it byte for byte against the list. */
+    static void fetch(Context c, String url, File to, long size, String sha, Progress p) throws IOException {
+        File part = new File(to.getPath() + ".part"); if (part.length() > size) part.delete(); IOException last = null;
+        for (int go = 0; go < 4 && part.length() < size; go++) {
+            if (p.stop()) return; if (go > 0) try { Thread.sleep(1500L << go); } catch (InterruptedException e) { return; }
+            HttpURLConnection h = null;
+            try {
+                long from = part.length(); h = open(url, from); int r = h.getResponseCode(); if (r == 416) { part.delete(); continue; } if (r != 200 && r != 206) throw answer(r); boolean on = r == 206; if (!on) from = 0;
+                try (InputStream i = h.getInputStream(); FileOutputStream o = new FileOutputStream(part, on)) {
+                    byte[] b = new byte[65536]; long got = from; for (int n; (n = i.read(b)) > 0; ) { got += n; if (got > size) throw new Trouble("The download wasn't what it should be, so it was thrown away. Try again later."); o.write(b, 0, n); p.at(got); if (p.stop()) return; }
+                }
+            } catch (Trouble e) { if (e.getMessage().startsWith("The download")) { part.delete(); throw e; } last = e; }
+            catch (IOException e) { last = new Trouble(c.getCacheDir().getUsableSpace() < 2 << 20 ? "The phone's storage is full." : offline(c) + " What's already downloaded is kept."); }
+            finally { if (h != null) h.disconnect(); }
+        }
+        if (part.length() != size) { if (last != null) throw last; throw new Trouble("The download stopped early. Try again."); }
+        if (!sha(part).equals(sha)) { part.delete(); throw new Trouble("The download wasn't what it should be, so it was thrown away. Try again later."); }
+        to.delete(); if (!part.renameTo(to)) throw new Trouble("Couldn't save the download.");
+    }
+    static String sha(File f) throws IOException {
+        try (InputStream i = new FileInputStream(f)) { MessageDigest d = MessageDigest.getInstance("SHA-256"); byte[] b = new byte[65536]; for (int n; (n = i.read(b)) > 0; ) d.update(b, 0, n); return Phone.hex(d.digest()); }
+        catch (java.security.NoSuchAlgorithmException e) { throw new IOException(e); }
+    }
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.t9tools.updater" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <!-- the list and the new versions, from GitHub -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- installing them; the second lets Android skip its question for apps this one installed before -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
+    <!-- a big download goes on with the phone closed -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- telling the user about new versions, also after a restart -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- seeing which version of each app is on the phone: only the apps in Trust.java -->
+    <queries>
+        <package android:name="com.t9tools.launchpad"/>
+        <package android:name="com.t9tools.pigeon"/>
+        <package android:name="com.t9tools.tapedeck"/>
+        <package android:name="com.t9tools.weighin"/>
+        <package android:name="com.t9tools.todo"/>
+        <package android:name="com.t9tools.nutrition"/>
+        <package android:name="com.t9tools.pocketbook"/>
+        <package android:name="com.t9tools.sidekick"/>
+        <package android:name="com.t9tools.maps"/>
+        <package android:name="ca.riddlesdumbapps.dumbdigger"/>
+        <package android:name="ca.riddlesdumbapps.dumbsnake"/>
+        <package android:name="ca.riddlesdumbapps.dumbbricks"/>
+        <package android:name="io.github.sspanak.tt9"/>
+        <package android:name="org.schabi.parakeetype"/>
+        <!-- and apps of ours that don't exist yet -->
+        <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
+    </queries>
+    <application android:label="T9Tools" android:icon="@mipmap/icon" android:allowBackup="false" android:theme="@style/Light">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|density|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".Work" android:exported="false" android:foregroundServiceType="dataSync"/>
+        <service android:name=".Daily" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <receiver android:name=".Work$Answer" android:exported="false"/>
+        <receiver android:name=".Daily$Replaced" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+        </receiver>
+    </application>
+</manifest>
