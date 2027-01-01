@@ -1,4 +1,4 @@
-# Atlas 0.1.0 (test version)
+# Atlas 0.1.0 (beta)
 
 Offline maps and directions for the Sonim XP3+ 5G (X320), by keypad only. Part of T9Tools by riddlesdumbapps.
 Package com.t9tools.atlas. Our own screens (the `atlas/` folder) on the CoMaps map engine (Apache 2.0).
@@ -43,6 +43,6 @@ On the simulated phone: map, search, Nearby, routes, the list of turns, live dir
 street names without "[BC 99]", and the map keeping its colours while a route is up (the blue line vanished when it was
 restyled; see `mapLook`). Never provable there: the Sonim soft keys, the voice, real GPS, smoothness, the lid, CoMaps' servers.
 
-## Before a public release
-CoMaps' maps come from volunteers' servers. Their docs (`docs/DEPLOY_OWN_MAP_SERVER.md`) say a fork will want its own map
-server. Ask CoMaps, or host our own, first. A personal test is fine.
+## Map server
+The beta downloads maps from CoMaps' servers, which volunteers run. CoMaps' docs (`docs/DEPLOY_OWN_MAP_SERVER.md`) say a
+fork will want its own map server, so settle that with CoMaps, or host our own, before a finished version.

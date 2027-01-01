@@ -20,5 +20,5 @@ feat What's nearby | Food, gas, parking, pharmacies and more, with the closest f
 feat Light and dark | The map and the menus turn dark at night, or stay the way you like.
 note This is a beta: an early version to try out. Directions can be wrong, so follow the road and its signs.
 note There is no live traffic. Map data is © OpenStreetMap contributors, and some places will be missing.
-note The download is 128 MB with a map of the whole world. The detailed map of your area comes on top of that.
+note The download is 122 MB with a map of the whole world. The detailed map of your area comes on top of that.
 note Built on the open source CoMaps engine. Atlas is not made or supported by the CoMaps project.
