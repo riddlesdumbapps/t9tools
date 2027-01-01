@@ -9,7 +9,7 @@ T=${TOOLS:-.tools}; mkdir -p "$T"; A="$T/android-all.jar"; D="$T/r8.jar"
 [ -f "$D" ] || curl -fLo "$D" https://storage.googleapis.com/r8-releases/raw/8.9.35/r8.jar
 V=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
 rm -rf out/gen out/cls out/dex; mkdir -p out/gen out/cls out/dex
-aapt package -f -m -J out/gen -M AndroidManifest.xml -S res -I "$A" -F out/a.apk -0 arsc
+aapt package -f -m -J out/gen -M AndroidManifest.xml -S res -A assets -I "$A" -F out/a.apk -0 arsc
 javac -nowarn -Xlint:-options -Xlint:-deprecation -source 11 -target 11 -cp "$A" -d out/cls $(find core android out/gen -name '*.java')
 java -cp "$D" com.android.tools.r8.D8 --release --min-api 26 --lib "$A" --output out/dex $(find out/cls -name '*.class')
 (cd out/dex && aapt add ../a.apk classes.dex >/dev/null)

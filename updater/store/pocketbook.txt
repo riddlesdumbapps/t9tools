@@ -1,0 +1,19 @@
+app com.t9tools.pocketbook
+key 8
+tag Money
+colors #8fd694 #8fd694 #0d2a12 #8fd694
+icon icon-pocketbook-7dbd7afb.webp
+line Know what is left this month before you spend it.
+intro Type an amount or photograph the receipt. Pocketbook reads the total, the date and the store on the phone itself, then shows how much of the month’s budget is left.
+pic pocketbook-home-65861ab2.webp This month
+pic pocketbook-coach-75aa34d6.webp Texting your money coach
+pic pocketbook-receipt-509ca695.webp Checking a receipt
+pic pocketbook-report-039119de.webp Where it went
+pic pocketbook-months-2eb75044.webp Month by month
+feat Receipts read offline | The picture never leaves the phone. Check what it read, then save.
+feat Budgets by category | Number keys pick groceries, gas or rent. Each has its own bar.
+feat Money in, money out | See six months side by side and what was left over.
+feat A money coach you can text | Ask how your month is going or say that money is stressing you out. No scolding, just a next step.
+note The coach isn’t AI and isn’t a person. Its answers were written ahead of time, and your chat stays on the phone.
+note No internet permission, no account, no bank login. Faded or crumpled receipts may need fixing by hand.
+note The pictures show made-up sample data.

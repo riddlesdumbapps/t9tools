@@ -1,0 +1,21 @@
+app com.t9tools.sidekick
+key 3
+tag Ask anything
+colors #ffd3ee #ffd3ee #0c2b46 #ffd3ee
+icon icon-sidekick-bfa2613e.webp
+line Press once, ask out loud, and read a short answer in big text.
+intro When does the library close? How long do I boil an egg? Sidekick listens, looks it up on the web and gives you the answer first, so you never need to scroll through a page of results.
+pic sidekick-listen-e8c0d64f.webp Listening
+pic sidekick-answer-a46c01c8.webp The answer comes first
+pic sidekick-home-db7d919d.webp Ideas to get you going
+pic sidekick-colours-09aa60db.webp Pick a colour
+pic sidekick-night-86c3439a.webp Dark mode
+feat One press to ask | The middle softkey starts listening. It stops by itself when you do.
+feat Made for the PTT button | Use Launchpad? Choose Sidekick for the PTT button, and holding the side of the phone brings it up, ready for your question.
+feat Answers you can hear | Sidekick can read the answer out loud, with a choice of two voices built into the app.
+feat Ask a follow-up | Press Speak again and keep going. It remembers what you were talking about.
+feat See where it came from | Every web answer names its sources, and you can send it on as a text.
+note Asking by voice needs your own free Google Gemini key, which takes a computer and about five minutes to set up. Google’s terms ask that you are 18 or older. Typed questions work without a key.
+note Your questions go over the internet, and on Google’s free plan people may review them. Leave out anything private.
+note Answers can be wrong, so check anything important.
+note The pictures show made-up sample data.

@@ -1,0 +1,19 @@
+app com.t9tools.todo
+key 5
+tag Lists
+colors #1b62be #1b62be #ffffff #1b62be
+icon icon-to-do-b3f4e602.webp
+line Groceries, chores and everything else, in lists you can text to anyone by SMS.
+intro A list should take less effort than the thing on it. Press star to add, OK to tick, and pound to text the whole list to someone.
+pic to-do-list-a0a94c52.webp A list with reminders
+pic to-do-remind-d6224777.webp When to nudge you
+pic to-do-share-0597fe39.webp Ready to text
+pic to-do-type-1dd3bfb6.webp Two letters is often enough
+pic to-do-lists-3cdb9483.webp All your lists
+feat Reminders on any item | In an hour, this evening, tomorrow, or the day and time you pick. Mark it done right from the reminder.
+feat It finishes your words | Type two letters and it offers things you have added before.
+feat Text a list to anyone | It goes out by SMS, numbered and friendly, to any phone. They don’t need the app.
+feat Paste a list back in | When someone texts you a list, copy it and To-Do turns it into items.
+feat Pin what matters | Keep today’s list on top and the rest in order of use.
+note No internet permission, no account. Your lists stay on the phone unless you send one.
+note The pictures show made-up sample data.

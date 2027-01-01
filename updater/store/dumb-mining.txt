@@ -1,0 +1,19 @@
+app ca.riddlesdumbapps.dumbdigger
+key 9
+tag Game
+colors #55aef0 #55aef0 #0d1420 #ffffff
+game
+icon icon-dumb-mining-b7166d84.webp
+line Dig down, haul up, sell the lot and buy a bigger drill.
+intro You found a rusty drill rig behind a barn. Rocks don’t need Wi-Fi, and rocks pay. There is no bottom, only how far you dare to go on one tank of fuel.
+pic dumb-mining-deep-912a024d.webp 154 metres down
+pic dumb-mining-dig-6d995fdc.webp The first hole
+pic dumb-mining-camp-7c94bb16.webp A camp with everything built
+pic dumb-mining-parts-58295463.webp Parts for the rig
+pic dumb-mining-story-b54aa453.webp How it starts
+feat An endless mine | It starts easy and gets harder the deeper you dig.
+feat Twelve rig parts | Drills, tanks, hulls and radar, each with better ones to save up for.
+feat A camp to build | Cut trees, put up a refinery and wait for the travelling merchant.
+feat Five save slots | Save any time. There is also a talking pigeon.
+note Plays with the arrows and number keys. No internet, no ads, no permissions.
+note The pictures show made-up sample data.

@@ -1,0 +1,20 @@
+app com.t9tools.tapedeck
+key 4
+tag Music
+colors #1a0b38 #6b2a78 #ffffff #1a0b38
+icon icon-tapedeck-87885b75.webp
+line Meet Cassette Flow, a beautiful way through your albums that you’ll only find in Tapedeck.
+intro The XP3+ 5G’s tall screen is almost the shape of a cassette standing on end, and Tapedeck makes the most of it. Press left or right and your albums glide past in 3D. Press OK to take a tape out, read the song names on the shell and press play.
+pic tapedeck-mid0-14713ddb.webp Cassette Flow
+pic tapedeck-mid2-c9b01184.webp Playing, in Midnight
+pic tapedeck-hifi-shelf-be1b62c2.webp Cassette Flow in Hi-Fi
+pic tapedeck-hifi-play-3f9da7ea.webp Hi-Fi, with needles
+pic tapedeck-day-shelf-0171dbd8.webp Cassette Flow in Daylight
+feat Cassette Flow | Every album is a cassette in its own cover, lit and turning as it slides by. Left and right move one tape, and number keys jump to a letter.
+feat Shaped like your screen | A cassette case is tall and narrow, and so is the display. The cover you’re on stands in the middle, with the next tapes waiting on each side.
+feat Turn the tape over | Side A and Side B split the album in two. Flipping to look never stops the music.
+feat Missing cover? It will look | Press the star key and Tapedeck searches free cover art libraries, then asks before it saves one.
+feat Three looks | Midnight is neon, Hi-Fi is wood and needles, Daylight is bright and pastel.
+note Tapedeck plays files you already have. Put them on the SD card in a folder called music, with one folder inside it for each album.
+note The albums in these pictures are made up.
+note The pictures show made-up sample data.

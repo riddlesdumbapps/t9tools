@@ -1,0 +1,14 @@
+app org.schabi.parakeetype
+tag Voice typing
+colors #12535c #12535c #ffffff #12535c
+icon icon-parakeetype-97710a16.webp
+line Say it, and it types it. Nothing you say leaves the phone.
+intro Parakeetype turns your voice into text on the phone itself. It works as a voice keyboard, and as the voice input for other apps.
+pic parakeetype-1-6e2eb538.webp Dictating a message
+pic parakeetype-2-f774ac5b.webp Setting it up
+pic parakeetype-3-bf17ef64.webp Choosing how the microphone works
+feat Private by design | The app has no internet access at all, so no recording can be sent anywhere.
+feat No account | Install it, load the voice model and start talking.
+feat Ready right away | The model stays in memory, so it starts writing as soon as you speak.
+note It needs a voice model of about 630 MB, which you download once in the browser. Use Wi-Fi.
+note Its screens were drawn for touch phones, and these pictures come from one.

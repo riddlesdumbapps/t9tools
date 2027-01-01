@@ -1,0 +1,14 @@
+app io.github.sspanak.tt9
+tag Keyboard
+colors #1c2230 #1c2230 #ffffff #1c2230
+icon icon-tt9-3ee5877f.webp
+line Nokia-style predictive typing with the number keys.
+intro TT9 guesses the word while you press each key once. It works in more than 50 languages, and it has hotkeys you can change, copy and paste, and undo.
+pic tt9-1-0d4cbf3f.webp Copy and paste with the keys
+pic tt9-2-a2455ac9.webp It can take up very little room
+pic tt9-3-ad927a00.webp A dark look
+feat One press per letter | Type with the number keys and pick from the suggestions when the first guess isn’t the word you meant.
+feat Your hotkeys | Choose which keys change the language, the input mode and more.
+feat It doesn’t spy | TT9 is free and open source, and its maker promises it doesn’t collect what you type.
+note This is the small version. Each language’s word list downloads once, when you load it.
+note The pictures come from its maker’s own page.

@@ -11,8 +11,8 @@ interface Host {
     long checked();
     long now();
     boolean h24();
-    /** The phone's own accent colour, or 0. */
-    int accent();
+    /** Milliseconds that only ever go up, for movement. */
+    long tick();
     /** The version code of an app on the phone, or 0 when it isn't there. */
     int code(String pkg);
     String version(String pkg);

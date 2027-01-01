@@ -1,0 +1,18 @@
+app ca.riddlesdumbapps.dumbbricks
+key 0
+tag Game
+colors #0a0c1c #0a0c1c #ffe03a #0a0c1c
+game
+icon icon-dumb-bricks-3bf664e0.webp
+line Twenty levels, one paddle and a ball with opinions.
+intro Break every brick and don’t let the ball get past you. Early levels are over in half a minute. Level 19 is not.
+pic dumb-bricks-level19-84d47999.webp Level 19
+pic dumb-bricks-level12-51fc6a05.webp Level 12
+pic dumb-bricks-level1-dcfe2ad3.webp Level 1
+pic dumb-bricks-title-6bee410f.webp The menu
+feat Twenty levels | Wide paddle and simple walls to begin with, gold bricks by the end.
+feat Falling power-ups | Catch the tiles that drop from broken bricks.
+feat A top ten that stays | Three-letter initials, saved on the phone for good.
+feat Made for a coffee break | Pause any time and pick it up later.
+note Free and open source under GPL-3.0.
+note The pictures show made-up sample data.

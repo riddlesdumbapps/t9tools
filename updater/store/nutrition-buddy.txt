@@ -1,0 +1,28 @@
+app com.t9tools.nutrition
+key 6
+tag Food log
+colors #0b7a2a #0b7a2a #ffffff #0b7a2a
+icon icon-nutrition-buddy-b05efa21.webp
+line Scan a barcode, log the meal and see what is left for today.
+intro 928,000 foods live on the phone itself, so scanning and searching work with no signal. Point the camera at a barcode or type a few letters, then press OK.
+pic nutrition-home-498bf613.webp Today
+pic nutrition-coach-72b3f984.webp Asking your buddy about the week
+pic nutrition-meal-8e39c161.webp Foods from a photo
+pic nutrition-search-10cec0e4.webp Search as you type
+pic nutrition-progress-f3d8992f.webp Three months at a glance
+pic nutrition-patterns-7d238c8f.webp Your weekday habits
+pic nutrition-foods-62d78a4e.webp Where your calories come from
+pic nutrition-fast-52fa209d.webp The fasting timer
+pic nutrition-keto-182d74fc.webp A keto day, with net carbs left
+feat Scan or search offline | Barcodes and names come from food lists for Canada and the United States, stored in the app.
+feat Photograph your plate | Take a picture and it suggests foods and amounts. Nothing is logged until you agree.
+feat One buddy to text | Ask how your week is going, what to eat, or say you feel tired. It answers from your own log, and it knows if you’re fasting or on keto.
+feat Reports that go deep | Look back a week, a month, a year or all the way. See your averages, your weekday habits and which foods your calories come from.
+feat Fasting and keto, if you want them | Set your hours and follow the timer, or count net carbs against your limit. Leave them off and they stay out of the way.
+feat Water and weight too | Press 9 for each glass. If you use Weigh-In, your weight shows up here by itself.
+feat Messages that know when to stop | Choose Off, Quiet, Normal or Chatty. Quiet sends one a day at most, and Normal usually two or three.
+note Photographing your plate is optional. It needs your own Google API key for Gemini, which is free and takes a computer and about five minutes to set up. The photo goes to Google, and the amounts are a rough guess.
+note The buddy isn’t AI and isn’t a person. Its answers were written ahead of time, and your chat stays on the phone.
+note Fasting and keto aren’t right for everyone. Nutrition Buddy is a log, not medical advice.
+note Food data from Open Food Facts (ODbL) and USDA FoodData Central.
+note The pictures show made-up sample data.

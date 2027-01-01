@@ -1,0 +1,17 @@
+app ca.riddlesdumbapps.dumbsnake
+key *
+tag Game
+colors #0a0c1c #0a0c1c #3dff6e #0a0c1c
+game
+icon icon-dumb-snake-e131e3ea.webp
+line Eat apples, get longer, don’t bite yourself.
+intro The game every keypad phone deserves. Make the top ten, enter your initials, then hand the phone to someone and dare them to beat you.
+pic dumb-snake-play-259878a4.webp A pink gem in reach
+pic dumb-snake-title-850ed19d.webp The menu
+pic dumb-snake-scores-38348941.webp The top ten
+feat Fast on the arrows | Quick double turns are remembered, so you can squeeze through the gap.
+feat Pink gems | Worth extra points, if you are quick.
+feat A top ten that stays | Three-letter initials, saved on the phone for good.
+feat Close the flip to pause | It waits right where you left it.
+note Free and open source under GPL-3.0.
+note The pictures show made-up sample data.

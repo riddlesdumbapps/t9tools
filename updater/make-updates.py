@@ -17,12 +17,12 @@ APPS = {
     "com.t9tools.updater": ("T9Tools", "Keeps the T9Tools apps up to date"),
     "com.t9tools.launchpad": ("Launchpad", "Home screen made for keypad phones"),
     "com.t9tools.pigeon": ("Pigeon", "Signal messages and calls with keys only"),
+    "com.t9tools.sidekick": ("Sidekick", "Ask out loud, hear a short answer"),
     "com.t9tools.tapedeck": ("Tapedeck", "Music player with cassettes"),
-    "com.t9tools.weighin": ("Weigh-In", "Daily weight, trend chart and goal"),
     "com.t9tools.todo": ("To-Do", "Lists with reminders"),
     "com.t9tools.nutrition": ("Nutrition Buddy", "Food log, barcodes, fasting and keto"),
+    "com.t9tools.weighin": ("Weigh-In", "Daily weight, trend chart and goal"),
     "com.t9tools.pocketbook": ("Pocketbook", "Spending, budgets and receipts"),
-    "com.t9tools.sidekick": ("Sidekick", "Ask out loud, hear a short answer"),
     "ca.riddlesdumbapps.dumbdigger": ("Dumb Mining", "Dig deep and haul the ore home"),
     "ca.riddlesdumbapps.dumbsnake": ("Dumb Snake", "Eat apples, mind your tail"),
     "ca.riddlesdumbapps.dumbbricks": ("Dumb Bricks", "Break every brick in 20 levels"),
@@ -109,14 +109,28 @@ def others():
             if s["pkg"] != o["pkg"]: raise SystemExit("unexpected app at " + url)
             yield dict(s, **{k: o[k] for k in ("name", "about", "by", "tip")}, version=v, url=url, date="", new=[], was={}); break
 
+def store():
+    """What the store shows of each app, from store/*.txt: the same words the app reads, and pictures that must be there."""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(HERE, "store", "*.txt"))):
+        ls = [l.rstrip() for l in open(f, encoding="utf-8") if l.strip() and not l.startswith("#")]; out[ls[0].split(" ", 1)[1]] = ls[1:]
+        for l in ls:
+            k, _, v = l.partition(" ")
+            if k not in "app key tag colors game icon line intro pic feat note".split(): raise SystemExit("%s: what is '%s'?" % (f, k))
+            if k in ("icon", "pic"):
+                n = v.split(" ")[0]; b = open(os.path.join(HERE, "store", n), "rb").read()
+                if not re.fullmatch(r"[a-z0-9-]{1,60}-[0-9a-f]{8}\.webp", n) or hashlib.sha256(b).hexdigest()[:8] != n[-13:-5]: raise SystemExit("%s should have its checksum in its name: run store/name.py" % n)
+    return out
+
 def main():
     global seen
     seen = json.load(open(SEEN)) if os.path.exists(SEEN) else {}
-    L = ["t9tools 1", "# The newest version of every app, for the T9Tools app. Written by updater/make-updates.py; don't edit it by hand."]
+    STORE = store(); L = ["t9tools 1", "# The newest version of every app, for the T9Tools app. Written by updater/make-updates.py; don't edit it by hand."]
     for e in list(ours()) + list(others()):
         L += ["", "app " + e["pkg"], "name " + e["name"], "version " + e["version"], "code %d" % e["code"], "sdk %d" % e["sdk"]] + (["abi " + e["abi"]] if e["abi"] else []) + ["size %d" % e["size"], "sha256 " + e["sha256"], "url " + e["url"]]
         for k in ("date", "about", "by", "tip"):
             if e.get(k): L.append(k + " " + e[k])
+        L += STORE.get(e["pkg"], [])
         L += ["new " + n for n in e["new"]] + ["was %d %s" % w for w in sorted(e["was"].items())]
     t = "\n".join(L + ["", "end", ""]); old = open(OUT).read() if os.path.exists(OUT) else ""
     open(OUT, "w").write(t); json.dump(seen, open(SEEN, "w"), indent=1, sort_keys=True); print("updates.txt", "is the same" if t == old else "changed", "-", t.count("\napp "), "apps")

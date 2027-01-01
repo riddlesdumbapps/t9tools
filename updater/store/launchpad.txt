@@ -1,0 +1,24 @@
+app com.t9tools.launchpad
+key 1
+tag The home screen
+colors #16505c #0b2230 #ffffff #0b2230
+icon icon-launchpad-91c863a1.webp
+line A home screen built around your arrows, number keys and softkeys.
+intro Launchpad is the only third-party launcher designed for the Sonim XP3+ 5G. It gives you nine big tiles, softkeys you choose, and a quick launch on every number key.
+pic launchpad-aurora-e0cddaa4.webp The Modern look
+pic launchpad-notes-5921e2ac.webp Notifications
+pic launchpad-quick-dark-310bc126.webp Quick settings
+pic launchpad-all-grid-5e7ddd2e.webp All Apps as a grid
+pic launchpad-dial-d0968b72.webp Dial and find people
+pic launchpad-minimal-65376e38.webp The Minimal look
+pic launchpad-nostalgic-263f5278.webp The Nostalgic look
+pic launchpad-oldpc-1d45b8ed.webp The Old PC look
+feat Nine tiles, all yours | Each spot holds an app, a folder, a person to call or an action such as the flashlight. Messages starts in the middle, because that’s where you go most.
+feat Notifications you can deal with | One softkey opens them. Read the whole message, answer it, clear one with star or clear them all with pound.
+feat Quick settings, finally | Brightness, Wi-Fi, Bluetooth, sound and flashlight on one page. The phone’s own panel doesn’t open on the XP3+ 5G, so Launchpad brings its own.
+feat Just start dialling | Tap numbers on the home screen and matching people appear underneath, by name or by number.
+feat All Apps, in your size | Show them as a list or a grid, in four sizes. Type a few letters to jump to an app.
+feat Five looks | Modern takes its colours from your wallpaper. Minimal, Dark, Nostalgic and Old PC are there when you want something else.
+feat Gentle on the battery | Launchpad does nothing while it’s off screen except listen for notifications. No ads, and no busywork in the background.
+note It reads your contacts, calendar and notifications to show them on the home screen. It has no internet permission, so it can’t send them anywhere.
+note The pictures show made-up sample data.

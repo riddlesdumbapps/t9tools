@@ -18,13 +18,13 @@ public class MainActivity extends Activity implements Host {
     static MainActivity live;
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); app = new App(this); live = this; if (Work.job != null && !Work.job.over()) app.job = Work.job; view = new Screen(this); setContentView(view); theme(); view.requestFocus(); Daily.schedule(this);
+        super.onCreate(b); app = new App(this); live = this; pics = new Pics(this, new Runnable() { @Override public void run() { if (view != null) view.invalidate(); } }); if (Work.job != null && !Work.job.over()) app.job = Work.job; view = new Screen(this); setContentView(view); theme(); view.requestFocus(); Daily.schedule(this);
     }
-    @Override protected void onDestroy() { super.onDestroy(); if (live == this) live = null; }
-    @Override protected void onResume() { super.onResume(); front = true; icons.clear(); app.resume(); Daily.seen(this); Work.front(this); }
+    @Override protected void onDestroy() { super.onDestroy(); pics.close(); if (live == this) live = null; }
+    @Override protected void onResume() { super.onResume(); front = true; pics.retry(); app.resume(); Daily.seen(this); Work.front(this); }
     @Override protected void onPause() { super.onPause(); front = false; if (told != null && !told.equals("\n\n")) send(new String[]{"", "", ""}); told = null; }     // leaves the phone's bar clean for what opens next
     void progress() {
-        Job j = Work.job; boolean done = j != null && j.over(); if (done) icons.clear(); app.progress(j);
+        Job j = Work.job; boolean done = j != null && j.over(); app.progress(j);
         if (j != null && !done) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
@@ -63,7 +63,7 @@ public class MainActivity extends Activity implements Host {
     @Override public boolean ours(String p) { android.content.pm.PackageInfo i = Phone.info(this, p); if (i == null) return true; String k = p + i.lastUpdateTime; Boolean b = ours.get(k); if (b == null) ours.put(k, b = Trust.signed(p, Phone.signer(this, p))); return b; }
     @Override public boolean fits(Catalog.Entry e) { return Phone.fits(e); }
     @Override public String self() { return getPackageName(); }
-    @Override public void check() { final Context c = getApplicationContext(); new Thread("check") { @Override public void run() { final String w = Net.check(c); later.post(new Runnable() { @Override public void run() { if (!isDestroyed()) app.checkedNow(w); } }); } }.start(); }
+    @Override public void check() { final Context c = getApplicationContext(); new Thread("check") { @Override public void run() { final String w = Net.check(c); later.post(new Runnable() { @Override public void run() { if (!isDestroyed()) { if (w == null) pics.retry(); app.checkedNow(w); } } }); } }.start(); }
     @Override public boolean metered() { return ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).isActiveNetworkMetered(); }
     @Override public boolean mayInstall() { return getPackageManager().canRequestPackageInstalls(); }
     @Override public void openMayInstall() { if (!start(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())))) start(new Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)); }
@@ -81,8 +81,7 @@ public class MainActivity extends Activity implements Host {
     @Override public void openNotices() { start(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())); }
 
     // ---- The rest of Host
-    private int accent = -1;
-    @Override public int accent() { if (accent == -1) { accent = 0; if (Build.VERSION.SDK_INT >= 31) try { accent = getColor(android.R.color.system_accent1_600); } catch (RuntimeException e) { /* not on this phone */ } } return accent; }
+    @Override public long tick() { return SystemClock.uptimeMillis(); }
     @Override public long now() { return System.currentTimeMillis(); }
     @Override public boolean h24() { return android.text.format.DateFormat.is24HourFormat(this); }
     @Override public String load() { return Phone.read(Phone.settings(this)); }
@@ -96,25 +95,18 @@ public class MainActivity extends Activity implements Host {
     @Override public void onWindowFocusChanged(boolean on) { super.onWindowFocusChanged(on); focused = on; told = null; if (on) { theme(); tell(); } }
     private void tell() { if (!focused || !softKeys()) return; String[] w = app.phoneWords(); String all = w[0] + "\n" + w[1] + "\n" + w[2]; if (all.equals(told)) return; told = all; send(w); }
     private void send(String[] w) { try { sendBroadcast(new Intent("android.intent.action.CHANGE_NAV_BAR").putExtra("left", w[0]).putExtra("center", w[1]).putExtra("right", w[2]).putExtra("from_package", getPackageName())); } catch (SecurityException e) { /* not a phone that listens */ } }
-    private int page; private final Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    private int page; private Pics pics; private Typeface[] faces;
     private void theme() {
-        page = app.page(); hidden = !app.onPhone(); Window w = getWindow(); w.setStatusBarColor(page); w.setNavigationBarColor(page); w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(page));
-        int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE; if (!app.dark()) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; if (hidden) f |= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY; w.getDecorView().setSystemUiVisibility(f);
+        if (faces == null) { faces = new Typeface[4]; String[] n = {"text", "bold", "wide", "game"}; for (int i = 0; i < 4; i++) try { faces[i] = Typeface.createFromAsset(getAssets(), n[i] + ".ttf"); } catch (RuntimeException e) { faces[i] = i == 0 ? Typeface.DEFAULT : Typeface.DEFAULT_BOLD; } }
+        page = app.page(); hidden = !app.onPhone(); Window w = getWindow(); w.setStatusBarColor(page); w.setNavigationBarColor(app.under()); w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(page));
+        int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE; if (page == App.SUN) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (hidden) f |= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY; w.getDecorView().setSystemUiVisibility(f);
     }
-    /** The apps' own icons, drawn once at the size they're shown. */
-    private final Map<String, Bitmap> icons = new HashMap<>();
-    private Bitmap picture(String p, int px) {
-        String k = p + px; if (icons.containsKey(k)) return icons.get(k); Bitmap b = null;
-        try { Drawable d = getPackageManager().getApplicationIcon(p); b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888); d.setBounds(0, 0, px, px); d.draw(new Canvas(b)); } catch (PackageManager.NameNotFoundException | RuntimeException e) { b = null; } icons.put(k, b); return b;
-    }
-    private static final ColorFilter GREY; static { ColorMatrix m = new ColorMatrix(); m.setSaturation(0); GREY = new ColorMatrixColorFilter(m); }
-    private final Paint image = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
 
     // ---- Drawing
     private final class Screen extends View implements Gfx {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), stroke = new Paint(Paint.ANTI_ALIAS_FLAG),
                 text = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        private final RectF r = new RectF();
+        private final Paint shade = new Paint(), image = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG), soft = new Paint(Paint.FILTER_BITMAP_FLAG); private final Matrix fit = new Matrix(); private final RectF r = new RectF();
         private final Path path = new Path();
         private Canvas c; private float k = 1, ox;
 
@@ -146,22 +138,23 @@ public class MainActivity extends Activity implements Host {
         @Override public void outline(float x, float y, float w, float h, float q, float s, int col) {
             stroke.setColor(col); stroke.setStrokeWidth(s); r.set(x, y, x + w, y + h); c.drawRoundRect(r, q, q, stroke);
         }
+        @Override public void fade(float x, float y, float w, float h, int a, int b) { if (a != b) { shade.setShader(new LinearGradient(0, y, 0, y + h, a, b, Shader.TileMode.CLAMP)); c.drawRect(x, y, x + w, y + h, shade); } else rect(x, y, w, h, a); }
         @Override public void line(float a, float b, float x, float y, float s, int col) {
             stroke.setColor(col); stroke.setStrokeWidth(s); stroke.setStrokeCap(Paint.Cap.BUTT); c.drawLine(a, b, x, y, stroke); stroke.setStrokeCap(Paint.Cap.ROUND);
         }
         private void trace(float[] p, int n) { path.reset(); path.moveTo(p[0], p[1]); for (int i = 1; i < n; i++) path.lineTo(p[i * 2], p[i * 2 + 1]); }
         @Override public void path(float[] p, int n, float s, int col) { trace(p, n); stroke.setColor(col); stroke.setStrokeWidth(s); c.drawPath(path, stroke); }
-        @Override public void fill(float[] p, int n, int col) { trace(p, n); path.close(); fill.setColor(col); c.drawPath(path, fill); }
         @Override public void dot(float x, float y, float q, int col) { fill.setColor(col); c.drawCircle(x, y, q, fill); }
-        private void font(float size, boolean bold) { text.setTextSize(size); text.setTypeface(bold ? app.you() ? medium : Typeface.DEFAULT_BOLD : Typeface.DEFAULT); }
-        @Override public float measure(String s, float size, boolean bold) { font(size, bold); return text.measureText(s); }
-        @Override public void text(String s, float x, float y, float size, boolean bold, int col, int align) {
-            font(size, bold); text.setColor(col);
+        private void font(float size, int f) { text.setTextSize(size); text.setTypeface(faces[f]); }
+        @Override public float measure(String s, float size, int f) { font(size, f); return text.measureText(s); }
+        @Override public void text(String s, float x, float y, float size, int f, int col, int align) {
+            font(size, f); text.setColor(col);
             float w = align == LEFT ? 0 : text.measureText(s);
             c.drawText(s, align == CENTER ? x - w / 2 : x - w, y, text);
         }
-        @Override public boolean icon(String pkg, float x, float y, float z, boolean grey) {
-            Bitmap b = picture(pkg, Math.round(z * k)); if (b == null) return false; r.set(x, y, x + z, y + z); image.setColorFilter(grey ? GREY : null); c.drawBitmap(b, null, r, image); return true;
+        @Override public boolean photo(String name, float x, float y, float w, float h, float q) {
+            int pw = Math.round(w * k), ph = Math.round(h * k); Bitmap b = pics.get(name, pw, ph); if (b == null) return false; r.set(x, y, x + w, y + h); if (q <= 0) { c.drawBitmap(b, null, r, soft); return true; }
+            BitmapShader s = new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); fit.setScale(w / b.getWidth(), h / b.getHeight()); fit.postTranslate(x, y); s.setLocalMatrix(fit); image.setShader(s); c.drawRoundRect(r, q, q, image); return true;
         }
         @Override public void clip(float x, float y, float w, float h) { c.save(); c.clipRect(x, y, x + w, y + h); }
         @Override public void unclip() { c.restore(); }

@@ -1,0 +1,21 @@
+app com.t9tools.weighin
+key 7
+tag Weight
+colors #ff8437 #ff8437 #1d1006 #ff8437
+icon icon-weigh-in-95a34436.webp
+line Type one number a day and see where you are heading.
+intro Weight jumps around from day to day. Weigh-In draws a smooth line through the noise, then tells you roughly when you will reach your goal.
+pic weigh-in-main-c724778a.webp Trend and forecast
+pic weigh-in-coach-9ace5930.webp Texting your coach
+pic weigh-in-forecast-e26e88cd.webp When you might get there
+pic weigh-in-patterns-a2df637d.webp Your weekday pattern
+pic weigh-in-log-8a15a11e.webp Every entry
+pic weigh-in-dark-a7af33d9.webp The dark theme
+feat One number, done | Open it, type your weight, press OK. That is the whole routine.
+feat A date to look forward to | After five weigh-ins over ten days it starts to forecast your goal.
+feat Patterns you would miss | See which weekdays run high and how your pace changes each week.
+feat A coach you can text | Pick a reply and get a kind answer, even on the days you don’t feel like it. Turn the coach off if you like it quiet.
+feat Works with Nutrition Buddy | Log your weight once. If you have both apps, it shows up in Nutrition Buddy’s reports too.
+note The coach isn’t AI and isn’t a person. Its answers were written ahead of time, and your chat stays on the phone.
+note No internet permission, no account. Export your history as a spreadsheet file whenever you like.
+note The pictures show made-up sample data.

@@ -8,7 +8,7 @@ import java.security.MessageDigest;
 
 /** Everything that goes online: the list, and the files it names. Nothing is ever sent. */
 final class Net {
-    static String LIST = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/updates.txt";
+    static String LIST = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/updates.txt", PICTURES = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/updater/store/";
     /** Something went wrong, in words for the user. */
     static final class Trouble extends IOException { Trouble(String m) { super(m); } }
     interface Progress { void at(long got); boolean stop(); }
@@ -20,6 +20,17 @@ final class Net {
     static String text(InputStream i, int most) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; for (int n; (n = i.read(b)) > 0; ) { o.write(b, 0, n); if (o.size() > most) throw new IOException("too long"); } return new String(o.toByteArray(), StandardCharsets.UTF_8);
     }
+    /** One of the store's pictures, from the phone when it's there. Its name has a piece of its checksum in it. */
+    static File picture(Context c, String name) throws IOException {
+        File d = new File(c.getFilesDir(), "store"), f = new File(d, name); if (f.length() > 0) return f; d.mkdirs(); File part = File.createTempFile("get", ".part", d); HttpURLConnection h = null;
+        try {
+            h = open(PICTURES + name, 0); int r = h.getResponseCode(); if (r != 200) throw answer(r);
+            try (InputStream i = h.getInputStream(); FileOutputStream o = new FileOutputStream(part)) { byte[] b = new byte[16384]; long got = 0; for (int n; (n = i.read(b)) > 0; ) { if ((got += n) > 2 << 20) throw new IOException("too big"); o.write(b, 0, n); } }
+            if (!name.contains("-" + sha(part).substring(0, 8) + ".")) throw new IOException("not that picture"); if (!part.renameTo(f) && f.length() == 0) throw new IOException("couldn't save it"); return f;
+        } finally { part.delete(); if (h != null) h.disconnect(); }
+    }
+    /** Throws away pictures the list no longer names. */
+    private static void tidy(Context c, String list) { File[] fs = new File(c.getFilesDir(), "store").listFiles(); long old = System.currentTimeMillis() - 3600000; if (fs != null) for (File f : fs) if (!list.contains(" " + f.getName()) && f.lastModified() < old) f.delete(); }
     private static Trouble answer(int c) { return new Trouble(c == 429 || c == 403 || c >= 500 ? "GitHub is busy right now. Try again in a few minutes." : c == 404 ? "GitHub doesn't have it right now. Try again later." : "GitHub answered with an error (" + c + "). Try again later."); }
 
     /** Fetches the list and keeps it. Null when that worked, or what went wrong. */
@@ -27,7 +38,7 @@ final class Net {
         HttpURLConnection h = null;
         try {
             h = open(LIST, 0); int r = h.getResponseCode(); if (r != 200) throw answer(r); String t; try (InputStream i = h.getInputStream()) { t = text(i, 1 << 20); }
-            if (Catalog.parse(t) == null) throw new Trouble("The answer wasn't the list. Does this Wi-Fi need you to sign in first?"); Phone.saveList(c, t); return null;
+            if (Catalog.parse(t) == null) throw new Trouble("The answer wasn't the list. Does this Wi-Fi need you to sign in first?"); Phone.saveList(c, t); tidy(c, t); return null;
         } catch (Trouble e) { return e.getMessage(); } catch (IOException e) { return offline(c); } finally { if (h != null) h.disconnect(); }
     }
     static String offline(Context c) {
