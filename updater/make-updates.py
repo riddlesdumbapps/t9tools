@@ -27,6 +27,10 @@ APPS = {
     "ca.riddlesdumbapps.dumbsnake": ("Dumb Snake", "Eat apples, mind your tail"),
     "ca.riddlesdumbapps.dumbbricks": ("Dumb Bricks", "Break every brick in 20 levels"),
 }
+# What there is to set up after installing one of ours for the first time.
+TIPS = {
+    "com.t9tools.launchpad": "Launchpad can be your home screen and show your notifications. Open it, and it helps you turn that on.",
+}
 OTHERS = [
     dict(pkg="io.github.sspanak.tt9", name="TT9 keyboard", about="Predictive T9 typing with the number keys", by="Dimo Karaivanov", repo="sspanak/tt9", file="tt9-v%s.apk",
          tip="Open TT9, turn it on as a keyboard and choose it. Then load your language there; it downloads once."),
@@ -92,7 +96,7 @@ def ours():
                 found.setdefault(s["pkg"], []).append((s["code"], r["published_at"][:10], v, a["browser_download_url"], r["body"], s))
     for pkg in [p for p in APPS if p in found] + sorted(p for p in found if p not in APPS):
         vs = sorted(found[pkg], key=lambda x: (x[0], x[1])); code, date, v, url, body, s = vs[-1]; name, about = APPS.get(pkg) or (re.sub(r"-v?\d.*", "", url.split("/")[-1]).replace("-", " "), "")
-        yield dict(s, name=name, about=about, version=v, url=url, date=date, new=news(body, name), was={c: w for c, _, w, *_ in vs if c < code})
+        yield dict(s, name=name, about=about, tip=TIPS.get(pkg, ""), version=v, url=url, date=date, new=news(body, name), was={c: w for c, _, w, *_ in vs if c < code})
 def others():
     for o in OTHERS:
         tags = re.findall(r"refs/tags/v(\d+(?:\.\d+)*)$", subprocess.check_output(["git", "ls-remote", "--tags", "https://github.com/" + o["repo"]], text=True), re.M)

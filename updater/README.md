@@ -10,10 +10,14 @@ Keeps the T9Tools apps up to date on the phone itself, without a computer. Made 
 
 Nothing is ever sent, apart from the requests for these files.
 
+## Choosing apps
+
+On a phone with none of our apps yet, the big button opens "Choose your apps": "Install all T9Tools apps", or tick some and press Install. The two apps by other makers are only installed when ticked. Later the same screen is under "Install several at once". Android asks about each new app once. Afterwards the app offers to open what needs setting up (`TIPS` and `tip` in `make-updates.py`); Launchpad comes last and its own setup does the home screen and notification access.
+
 ## First install
 From a computer, like the other apps, and with the switch Android wants turned on at the same time:
 
-    adb install -r T9Tools-1.0.apk
+    adb install -r T9Tools-1.1.apk
     adb shell appops set com.t9tools.updater REQUEST_INSTALL_PACKAGES allow
 
 Without the second line the app opens Android's own screen for it. On a plain Android 14 that screen's switch can't be reached with the arrows, only with a Tab key. Apps put on with `adb install -r -i com.t9tools.updater <file>.apk` can be updated without a question from the start.

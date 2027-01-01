@@ -42,9 +42,9 @@ public final class Work extends Service {
     }
     /** How it went, for when the phone was closed in the meantime. */
     private void done(Job j) {
-        int ok = j.count(Job.DONE), bad = j.count(Job.FAILED); if (ok + bad == 0 || MainActivity.live != null && MainActivity.live.front) return; String why = null, name = null; for (Job.Item t : j.items) { if (t.state == Job.FAILED) why = t.name + ": " + t.why; if (t.state == Job.DONE) name = t.name; }
+        int ok = j.count(Job.DONE), bad = j.count(Job.FAILED); if (ok + bad == 0 || MainActivity.live != null && MainActivity.live.front) return; boolean fresh = false; for (Job.Item t : j.items) fresh |= t.fresh && t.state == Job.DONE; String why = null, name = null; for (Job.Item t : j.items) { if (t.state == Job.FAILED) why = t.name + ": " + t.why; if (t.state == Job.DONE) name = t.name; }
         notices(this).createNotificationChannel(new NotificationChannel("done", "When updating is done", NotificationManager.IMPORTANCE_LOW));
-        notices(this).notify(Daily.NOTE + 1, new Notification.Builder(this, "done").setSmallIcon(R.drawable.note).setColor(App.BLUE).setContentTitle(ok == 0 ? "The update didn't work" : ok == 1 ? name + " is up to date" : ok + " apps are up to date").setContentText(why).setContentIntent(open(this)).setAutoCancel(true).build());
+        notices(this).notify(Daily.NOTE + 1, new Notification.Builder(this, "done").setSmallIcon(R.drawable.note).setColor(App.BLUE).setContentTitle(ok == 0 ? "That didn't work" : ok == 1 ? name + (fresh ? " is installed" : " is up to date") : ok + (fresh ? " apps are ready" : " apps are up to date")).setContentText(why).setContentIntent(open(this)).setAutoCancel(true).build());
     }
     private void set(Job.Item t, int state) { t.state = state; changed(); }
     private long said; private void changed() { main.post(new Runnable() { @Override public void run() { tell(); } }); }
@@ -124,7 +124,7 @@ public final class Work extends Service {
     private Notification build() {
         NotificationManager m = notices(this); m.createNotificationChannel(new NotificationChannel(CHANNEL, "While updating", NotificationManager.IMPORTANCE_LOW)); m.createNotificationChannel(new NotificationChannel("question", "Android's questions", NotificationManager.IMPORTANCE_DEFAULT));
         Job.Item t = job == null ? null : job.now(); boolean q = t != null && t.state == Job.ASKING;
-        return new Notification.Builder(this, q ? "question" : CHANNEL).setSmallIcon(R.drawable.note).setColor(App.BLUE).setContentTitle(t == null ? "T9Tools" : q ? "Android needs your OK" : "Updating " + t.name).setContentText(q ? "Open T9Tools to go on with " + t.name : job == null || job.items.size() < 2 ? null : job.place() + " of " + job.items.size())
+        return new Notification.Builder(this, q ? "question" : CHANNEL).setSmallIcon(R.drawable.note).setColor(App.BLUE).setContentTitle(t == null ? "T9Tools" : q ? "Android needs your OK" : (t.fresh ? "Installing " : "Updating ") + t.name).setContentText(q ? "Open T9Tools to go on with " + t.name : job == null || job.items.size() < 2 ? null : job.place() + " of " + job.items.size())
             .setProgress(q ? 0 : 100, job == null ? 0 : Math.round(job.part() * 100), false).setOngoing(true).setOnlyAlertOnce(!q || asked == session).setContentIntent(open(this)).build();
     }
     private void foreground() { if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE, build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC); else startForeground(NOTE, build()); }

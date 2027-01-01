@@ -11,6 +11,7 @@ sha256 f0e55dc091ef17dbf31be24f2e1f933b0eeae76dad45ad19f58e9c2ecfef6425
 url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Launchpad-1.0.3.apk
 date 2026-12-30
 about Home screen made for keypad phones
+tip Launchpad can be your home screen and show your notifications. Open it, and it helps you turn that on.
 
 app com.t9tools.pigeon
 name Pigeon
