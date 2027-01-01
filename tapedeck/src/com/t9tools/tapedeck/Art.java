@@ -23,6 +23,7 @@ final class Art {
     File saved(Album a) { return new File(new File(c.getFilesDir(), "covers"), hash(a.key()) + ".jpg"); }
     /** The album's cover as a square, or null if it has none anywhere. */
     Bitmap cover(Album a, int size) {
+        if (Mixes.is(a)) { a.coverState = 1; return null; }      // a mixtape always has its handwritten jacket
         Bitmap b = null; File f = saved(a);
         if (f.exists()) b = decode(f.getPath(), null, size);
         if (b == null && a.picture != null) b = decode(a.picture, null, size);
@@ -54,7 +55,7 @@ final class Art {
     private static final int[][] TAPE = {{0xFFE4572E, 0xFFF3A712, 0xFF2A9D8F}, {0xFFD8327F, 0xFFFF7A4A, 0xFFFFC861}, {0xFF3F7DE0, 0xFF35B6C9, 0xFFF3C13A}, {0xFF7A3FC0, 0xFFE0468A, 0xFFFF9A5A}};
     Look look(Album a) {
         Look k = new Look(); k.cover = cover(a, 512); int h = Math.abs(hash(a.key()).hashCode());
-        if (k.cover == null) { k.blank = true; k.bg = 0xFFF3EAD6; k.ink = 0xFF27356B; int[] t = TAPE[h % TAPE.length]; k.c1 = t[0]; k.c2 = t[1]; k.c3 = t[2]; k.face = marker; k.style = 9; return k; }
+        if (k.cover == null) { k.blank = true; k.bg = 0xFFF3EAD6; k.ink = 0xFF27356B; int[] t = TAPE[h % TAPE.length]; k.c1 = t[0]; k.c2 = t[1]; k.c3 = t[2]; if (Mixes.fixed(a)) { k.c1 = 0xFFE0395E; k.c2 = 0xFFFF7D93; k.c3 = 0xFFFFC861; } k.face = marker; k.style = 9; return k; }
         colours(k); k.style = h % 4;
         Typeface[] f = {righteous, serif, bebas, k.style == 0 && plain(a.title) && a.title.length() <= 16 ? monoton : righteous}; k.face = f[h / 4 % 4];
         if (!latin(a.title)) k.face = Typeface.DEFAULT_BOLD;
@@ -109,6 +110,9 @@ final class Art {
     private static float one(Paint p, String s, float w, float big, float small) { p.setTextSize(big); float z = big; while (z > small && p.measureText(s) > w) p.setTextSize(z -= 2); return z; }
     private static void badge(Canvas g, float x, float y, float s, int back, int front, String t, Typeface f) { g.drawRoundRect(new RectF(x, y, x + s, y + s), s * .2f, s * .2f, fill(back)); Paint p = ink(f, s * .9f, front); p.setTextAlign(Paint.Align.CENTER); g.drawText(t, x + s / 2, y + s * .82f, p); }
 
+    /** A heart `s` wide around x, y. */
+    static Path heart(float x, float y, float s) { float h = s / 2; Path p = new Path(); p.moveTo(x, y + h * .9f); p.cubicTo(x - h * .45f, y + h * .5f, x - h, y + h * .15f, x - h, y - h * .3f); p.cubicTo(x - h, y - h * .98f, x - h * .22f, y - h * 1.05f, x, y - h * .4f); p.cubicTo(x + h * .22f, y - h * 1.05f, x + h, y - h * .98f, x + h, y - h * .3f); p.cubicTo(x + h, y + h * .15f, x + h * .45f, y + h * .5f, x, y + h * .9f); p.close(); return p; }
+
     // ---------------------------------------------------------------- the paper in the case, 700 x 1090, kept as 512 x 1024
     Bitmap jacket(Album a, Look k) {
         Bitmap b = Bitmap.createBitmap(512, 1024, Bitmap.Config.ARGB_8888); Canvas g = new Canvas(b); int w = 700, h = 1090; g.scale(512f / w, 1024f / h);
@@ -134,7 +138,7 @@ final class Art {
         Paint e = new Paint(); e.setShader(new LinearGradient(0, 0, 30, 0, 0x59000000, 0, Shader.TileMode.CLAMP)); g.drawRect(0, 0, 30, h, e); grain(g, w, h); return b;
     }
     private void blank(Canvas g, Album a, Look k, int w, int h) {
-        g.drawColor(k.bg); stripes(g, 0, 0, w, 150, k.c1, k.c2, k.c3); g.drawRoundRect(new RectF(36, 34, 168, 190), 18, 18, fill(k.bg)); Paint p = ink(bebas, 124, k.ink); p.setTextAlign(Paint.Align.CENTER); g.drawText("A", 102, 146, p);
+        g.drawColor(k.bg); stripes(g, 0, 0, w, 150, k.c1, k.c2, k.c3); g.drawRoundRect(new RectF(36, 34, 168, 190), 18, 18, fill(k.bg)); if (Mixes.fixed(a)) g.drawPath(heart(102, 102, 92), fill(k.c1)); else { Paint p = ink(bebas, 124, k.ink); p.setTextAlign(Paint.Align.CENTER); g.drawText("A", 102, 146, p); }
         Paint l = fill(0x472B3A67); l.setStrokeWidth(2.5f); for (int y = 300; y < 960; y += 66) g.drawLine(44, y, w - 44, y, l);
         Paint t = ink(marker, 92, k.ink); List<String> ls = null; float z = 92; for (; z >= 46; z -= 4) { t.setTextSize(z); ls = wrap(t, a.title, w - 110, 2); if (ls != null) break; } if (ls == null) ls = Collections.singletonList(cut(t, a.title, w - 110));
         g.save(); g.translate(50, 288); g.rotate(-1.4f); float y = 0; for (String s : ls) { g.drawText(s, 0, y, t); y += 118; }

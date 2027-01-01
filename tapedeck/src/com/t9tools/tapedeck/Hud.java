@@ -62,13 +62,28 @@ final class Hud extends View {
             if (m.scanning || !m.scanned) { text("Looking for your music\u2026", 240, 380, 28, true, WHITE, C); return; }
             text("No tapes yet", 240, 270, 36, true, WHITE, C); para("Make a folder called Music on your SD card, and inside it a folder for each album. Every album becomes a tape.", 240, 325, 400, 24, 34, 8, false, 0xDDFFFFFF, C); return;
         }
-        Album.Song s = m.deck.song(); boolean on = s != null; float y = on ? 645 : 660; int n = m.albums.size();
+        Album.Song s = m.deck.song(); boolean on = s != null; float y = on ? 645 : 660; int n = m.row().size(); shelves(); boolean none = a.songs.isEmpty() || a.coverState == 2; String line = a.songs.isEmpty() ? "Press " + (Mixes.fixed(a) ? "*" : "#") + (look == Scene.HIFI ? " in a song to add it here" : " while a song plays to add it here.") : none ? "No cover yet. Press * to find one." : MainActivity.count(a.songs.size(), "song") + (a.length() > 60000 ? "  \u00b7  " + a.length() / 60000 + " min" : "") + "  \u00b7  " + (Scene.at(m.at, n) + 1) + " of " + n;
         if (look == Scene.HIFI) {      // the jacket and the spines already say the name; the shelf's edge says the rest
-            boolean none = a.coverState == 2; fit(none ? "No cover yet. Press * to find one." : MainActivity.count(a.songs.size(), "song") + (a.length() > 60000 ? "  \u00b7  " + a.length() / 60000 + " min" : "") + "  \u00b7  " + (Scene.at(m.at, n) + 1) + " of " + n, 240, 431, 440, 19, 16, true, none ? AMBER : 0xF0FFFFFF, C); if (on) inDeck(751); return;
+            fit(line, 24, 431, 272, 19, 14, true, none ? AMBER : 0xF0FFFFFF, L); if (on) inDeck(751); return;
         }
         if (look == Scene.DAYLIGHT) y += 5; fit(a.title, 240, y, 440, 35, 24, true, WHITE, C); if (a.artist.isEmpty()) y -= 34; else fit(a.artist, 240, y + 38, 440, 25, 20, false, 0xEBFFFFFF, C);
-        String line = MainActivity.count(a.songs.size(), "song") + (a.length() > 60000 ? "  \u00b7  " + a.length() / 60000 + " min" : "") + "  \u00b7  " + (Scene.at(m.at, n) + 1) + " of " + n; boolean none = a.coverState == 2; fit(none ? "No cover yet. Press * to find one." : line, 240, y + 73, 440, 20, 16, false, none ? AMBER : 0xB8FFFFFF, C);
+        fit(line, 240, y + 73, 440, 20, 16, false, none ? AMBER : 0xB8FFFFFF, C);
         if (on) inDeck(740);
+    }
+    /** Which of the two shelves is on screen, and the key that goes to the other. */
+    private void shelves() {
+        String[] w = {"Albums", "Mixtapes"}; int on = m.onMixes ? 1 : 0;
+        if (look == Scene.HIFI) { float q = width(w[1 - on], 18, true) + 52, l = 456 - q; box(l, 410, q, 30, 15, 0xFF1D1733); badge("#", l + 17, 425); text(w[1 - on], l + 36, 431.5f, 18, true, WHITE, L); return; }      // on the shelf's edge, clear of the jacket
+        float y = 40, h = 34, a = width(w[on], 18, true) + 36, b = width(w[1 - on], 18, true) + 54, x = 240 - (a + b) / 2; box(x, y, a + b, h, 17, 0xE01D1733);
+        float xa = on == 0 ? x : x + b, xb = on == 0 ? x + a : x; box(xa, y, a, h, 17, HOT); text(w[on], xa + a / 2, y + 23.5f, 18, true, ON, C); badge("#", xb + 20, y + h / 2); text(w[1 - on], xb + 37, y + 23.5f, 18, true, WHITE, L);
+    }
+    /** A round key. */
+    private void badge(String k, float x, float y) { box(x - 12, y - 12, 24, 24, 12, 0xFFFFFFFF); boolean star = k.equals("*"); text(k, x, y + (star ? 13.5f : 6.5f), star ? 27 : 18, true, 0xFF1D1733, C); }
+    private void heart(float x, float y, float s, boolean full, int col) { p.setShader(null); p.setColor(a(col)); if (!full) { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2); } c.drawPath(Art.heart(x, y, s), p); p.setStyle(Paint.Style.FILL); }
+    /** The two keys that keep the song that is playing. */
+    private void keep(float y) {
+        int was = ink; ink = INK[look]; boolean on = m.mixes.favourite(m.deck.song()); box(24, y, 196, 42, 21, 0xE01D1733); badge("*", 45, y + 21); heart(75, y + 21, 21, on, on ? PINK : WHITE); text("Favourite", 94, y + 27.5f, 19, true, WHITE, L);
+        box(230, y, 226, 42, 21, 0xE01D1733); badge("#", 251, y + 21); text("Add to mixtape", 272, y + 27.5f, 19, true, WHITE, L); ink = was;
     }
     /** What the deck is playing while other tapes are on screen, and the key that pauses it. */
     private void inDeck(float y) {
@@ -88,7 +103,7 @@ final class Hud extends View {
         boolean on = m.deck.loaded(); int rows = on ? 6 : 7, at = m.pick - from, first = Math.max(0, Math.min(n - rows, at - rows / 2)); float y = 468;
         for (int i = first; i < Math.min(n, first + rows); i++, y += 45) {
             Album.Song s = l.get(from + i); boolean hot = i == at; if (hot) box(14, y, 452, 43, 12, HOT); String time = s.length > 0 ? Album.clock(s.length) : ""; float w = time.isEmpty() ? 0 : width(time, 19, false) + 14;
-            text(i + 1 + "", 46, y + 29.5f, 20, false, hot ? ON : 0xC0FFFFFF, R); fit(s.title, 58, y + 29.5f, 394 - w, 23, 18, hot, hot ? ON : WHITE, L); if (w > 0) text(time, 452, y + 29, 19, false, hot ? ON : 0xC0FFFFFF, R);
+            text(i + 1 + "", 46, y + 29.5f, 20, false, hot ? ON : 0xC0FFFFFF, R); fit(s.title, 58, y + 29.5f, 394 - w - (m.mixes.favourite(s) ? 26 : 0), 23, 18, hot, hot ? ON : WHITE, L); if (w > 0) text(time, 452, y + 29, 19, false, hot ? ON : 0xC0FFFFFF, R); if (m.mixes.favourite(s)) heart(452 - w - 8, y + 22, 17, true, hot ? ON : PINK);
         }
         if (n > rows) { float all = rows * 45 - 2, h = Math.max(30, all * rows / n); box(471, 468 + (all - h) * first / (n - rows), 4, h, 2, 0x70FFFFFF); }
         if (on) inDeck(look == Scene.HIFI ? 749 : 744);
@@ -102,7 +117,7 @@ final class Hud extends View {
         else { fit(s.title, 24, 454 + 136 * hf, 432, 35, 25, true, WHITE, L); String w = s.artist.isEmpty() ? d.album.artist : s.artist; fit(w.isEmpty() ? d.album.title : w + "  \u00b7  " + d.album.title, 24, 489 + 134 * hf, 432, 22, 18, false, 0xD9FFFFFF, L); }
         float q = len <= 0 ? 0 : Math.max(0, Math.min(1, (float) pos / len)); box(24, 639 + 9 * hf, 432, 8, 4, 0x2EFFFFFF); if (q > 0) { c.save(); c.clipRect(24, 630, 24 + 432 * q, 670); box(24, 639 + 9 * hf, 432, 8, 4, RUN); c.restore(); } p.setShader(null); p.setColor(a(WHITE)); c.drawCircle(24 + 432 * q, 643 + 9 * hf, 9, p);
         text(Album.clock(pos), 24, 679 + 10 * hf, 20, false, WHITE, L); text(len > 0 ? "-" + Album.clock(len - pos) : "", 456, 679 + 10 * hf, 20, false, WHITE, R); int i = d.at - (d.side() == 0 ? 0 : d.sideA) + 1, of = d.side() == 0 ? d.sideA : d.order.size() - d.sideA; text("Side " + (d.side() == 0 ? "A" : "B") + "  \u00b7  " + i + " of " + of, 240, 679 + 10 * hf, 20, true, WHITE, C);
-        if (peek) { fit("Playing: " + s.title, 24, 722 + 8 * hf, 432, 20, 17, false, 0xCCFFFFFF, L); return; }
+        keep(748); if (peek) { fit("Playing: " + s.title, 24, 722 + 8 * hf, 432, 20, 17, false, 0xCCFFFFFF, L); return; }
         Album.Song x = d.after(); if (x == null) return; boolean turns = d.at + 1 == d.sideA; String lead = turns ? "Next, on side B: " : "Next: "; text(lead, 24, 722 + 8 * hf, 20, false, 0xCCFFFFFF, L); float w = width(lead, 20, false); fit(x.title, 24 + w, 722 + 8 * hf, 432 - w, 20, 17, true, 0xE6FFFFFF, L);
     }
 
@@ -119,7 +134,7 @@ final class Hud extends View {
                 if (q.head) text(q.text, 26, y + 33, 21, true, BLUE, L);
                 else {
                     boolean on = i == g.sel; if (on) box(14, y, 452, h, 14, HOT); else box(14, y, 452, h, 14, 0x12FFFFFF); float x = 32, vw = q.value.isEmpty() ? 0 : width(q.value, 21, false); if (q.mark) { bars(30, y + h / 2, !on, on); x = 62; }
-                    float room = 448 - x - (vw > 0 ? vw + 16 : 0), base = q.small == null ? y + h / 2 + 8.5f : y + 34; fit(q.text, x, base, room, 24, 19, on, on ? ON : WHITE, L); if (vw > 0) text(q.value, 448, y + h / 2 + 7.5f, 21, false, on ? ON : 0xD0FFFFFF, R);
+                    if (q.heart) { heart(448 - vw - (vw > 0 ? 22 : 8), y + h / 2, 18, true, on ? ON : PINK); } float room = 448 - x - (vw > 0 ? vw + 16 : 0) - (q.heart ? 28 : 0), base = q.small == null ? y + h / 2 + 8.5f : y + 34; fit(q.text, x, base, room, 24, 19, on, on ? ON : WHITE, L); if (vw > 0) text(q.value, 448, y + h / 2 + 7.5f, 21, false, on ? ON : 0xD0FFFFFF, R);
                     if (q.small != null) para(q.small, x, y + 61, q.value.isEmpty() ? 408 : 290, 19, 24, 9, false, on ? ON : 0xC8FFFFFF, L);
                 }
             } y += h + 8;
@@ -163,6 +178,7 @@ final class Hud extends View {
         if (i == 0) { int[] col = {0xFF35B6C9, 0xFFFF7A4A, 0xFFFF3F9A, 0xFFFFC861, 0xFF7A3FC0}; for (int k : new int[]{0, 4, 1, 3, 2}) { float d = k - 2, w = d == 0 ? 160 : 70, h = d == 0 ? 250 : 215, x = 240 + d * 72 + (d == 0 ? 0 : Math.signum(d) * 34) - w / 2; box(x, 250 - h / 2, w, h, 8, col[k]); box(x + 10, 250 + h / 2 - 52, w - 20, 8, 4, 0x90FFFFFF); box(x + 10, 250 + h / 2 - 34, (w - 20) * .6f, 8, 4, 0x70FFFFFF); } }
         else if (i == 1) { box(170, 120, 140, 215, 8, 0xFF2A243C); cassette(240, 262, 1.25f); }
         else if (i == 2) { cassette(240, 250, 1.35f); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(7); p.setStrokeCap(Paint.Cap.ROUND); p.setShader(null); p.setColor(BLUE); r.set(50, 130, 430, 370); c.drawArc(r, 200, 140, false, p); c.drawArc(r, 20, 140, false, p); p.setStyle(Paint.Style.FILL); }
+        else if (i == 3) { cassette(240, 250, 1.35f); p.setColor(NIGHT); c.drawPath(Art.heart(352, 168, 96), p); p.setColor(HOTS[look][0]); c.drawPath(Art.heart(352, 168, 78), p); }
         else { box(150, 150, 180, 230, 26, 0xFF2A243C); box(172, 172, 136, 80, 10, 0xFF0D0620); bars(222, 212, true); p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(6); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(PINK); for (int k = 0; k < 3; k++) { r.set(330 - 20 - k * 26, 265 - 40 - k * 26, 330 + 40 + k * 26, 265 + 40 + k * 26); c.drawArc(r, -40, 80, false, p); } p.setStyle(Paint.Style.FILL); }
     }
 }

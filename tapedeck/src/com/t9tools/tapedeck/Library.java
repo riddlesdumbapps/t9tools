@@ -174,12 +174,14 @@ final class Library {
 
     // ---------------------------------------------------------------- remembered between starts, so the shelf is there at once
     private AtomicFile file() { return new AtomicFile(new File(c.getFilesDir(), "tapes.json")); }
+    static JSONArray pack(Album.Song s) { return new JSONArray().put(s.path).put(s.title).put(s.artist).put(s.album).put(s.track).put(s.id).put(s.length).put(s.stamp).put(s.size); }
+    static Album.Song unpack(JSONArray q) throws JSONException { Album.Song s = new Album.Song(); s.path = q.getString(0); s.title = q.getString(1); s.artist = q.getString(2); s.album = q.getString(3); s.track = q.getInt(4); s.id = q.getLong(5); s.length = q.getLong(6); s.stamp = q.getLong(7); s.size = q.getLong(8); return s; }
     void save(List<Album> l) {
         AtomicFile f = file(); FileOutputStream o = null;
         try {
             JSONArray all = new JSONArray();
             for (Album a : l) {
-                JSONArray ss = new JSONArray(); for (Album.Song s : a.songs) ss.put(new JSONArray().put(s.path).put(s.title).put(s.artist).put(s.album).put(s.track).put(s.id).put(s.length).put(s.stamp).put(s.size));
+                JSONArray ss = new JSONArray(); for (Album.Song s : a.songs) ss.put(pack(s));
                 all.put(new JSONObject().put("f", a.folder).put("t", a.title).put("a", a.artist).put("p", a.picture).put("s", ss));
             }
             o = f.startWrite(); o.write(all.toString().getBytes("UTF-8")); f.finishWrite(o);
@@ -192,7 +194,7 @@ final class Library {
             for (int i = 0; i < all.length(); i++) {
                 JSONObject j = all.getJSONObject(i); Album a = new Album(); a.folder = j.getString("f"); a.title = j.getString("t"); a.artist = j.optString("a"); a.picture = j.has("p") ? j.getString("p") : null;
                 JSONArray ss = j.getJSONArray("s");
-                for (int k = 0; k < ss.length(); k++) { JSONArray q = ss.getJSONArray(k); Album.Song s = new Album.Song(); s.path = q.getString(0); s.title = q.getString(1); s.artist = q.getString(2); s.album = q.getString(3); s.track = q.getInt(4); s.id = q.getLong(5); s.length = q.getLong(6); s.stamp = q.getLong(7); s.size = q.getLong(8); a.songs.add(s); }
+                for (int k = 0; k < ss.length(); k++) a.songs.add(unpack(ss.getJSONArray(k)));
                 l.add(a);
             }
         } catch (Exception ignored) { }

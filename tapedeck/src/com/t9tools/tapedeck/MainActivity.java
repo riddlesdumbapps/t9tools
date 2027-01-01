@@ -17,13 +17,22 @@ import javax.microedition.khronos.opengles.GL10;
 
 /** Keys in, screens out. The 3D picture is in Scene, everything written on top of it in Hud, the music in Deck. */
 public class MainActivity extends Activity implements Deck.Listener, Scene.Ears {
-    static final String VERSION = "0.4.1";
+    static final String VERSION = "0.5.0";
     static final int UP = 10, DOWN = 11, LEFT = 12, RIGHT = 13, OK = 14, BACK = 15, STAR = 16, POUND = 17, SOFT = 20;
     Prefs prefs; Deck deck; Art art; Library library; Scene scene; Hud hud; GLSurfaceView gl; Levels levels = new Levels();
     final SoftKeys soft = new SoftKeys(); final Handler h = new Handler(Looper.getMainLooper());
     List<Album> albums = new ArrayList<Album>(); boolean scanning, scanned; private boolean front;
 
     // ---------------------------------------------------------------- where we are
+    /** Two shelves: the albums, and the mixtapes. Only one is on screen; the other keeps its place. */
+    boolean onMixes; private long otherAt; Mixes mixes;
+    List<Album> row() { return onMixes ? mixes.list : albums; }
+    /** Where this tape is on the shelf that is on screen, or -1. */
+    private int index(Album a) { List<Album> l = row(); for (int i = 0; i < l.size(); i++) if (a != null && l.get(i).folder.equals(a.folder)) return i; return -1; }
+    /** Goes to the other shelf. The tapes slide in, unless it's only on the way to one of them. */
+    void showShelf(boolean mix, boolean slide) {
+        if (mix == onMixes) return; long was = at; onMixes = mix; at = otherAt; otherAt = was; if (!Scene.ring(row().size())) at = Math.max(0, Math.min(row().size() - 1, at)); scene.albums(row()); if (slide) scene.slide(at + (mix ? -2.5 : 2.5), at); else scene.go(at, true); changed();
+    }
     /** The tape in the middle. It can run past either end, because the row goes round. */
     long at; boolean open; int shownSide;
     final ArrayList<Page> pages = new ArrayList<Page>(); Setup setup; Hunt hunt; String note; long noteUntil;
@@ -36,24 +45,24 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     abstract static class Page {
         String title, sub = ""; final List<Row> rows = new ArrayList<Row>(); int sel; float scroll; String[] soft = {"", "Choose", ""};
         /** Makes the rows again, after something changed. */
-        abstract void fill(); void left() { } void right() { }
+        abstract void fill(); void left() { } void right() { } void star() { } void pound() { } /** The list is closed or the app is left. */ void gone() { }
         Row add(String t) { Row r = new Row(); r.text = t; rows.add(r); return r; }
         void refill() { int s = sel; rows.clear(); fill(); sel = Math.max(0, Math.min(s, rows.size() - 1)); if (!rows.isEmpty() && rows.get(sel).ok == null) move(1, false); }
         /** To the next row that can be chosen, round the ends if `round`. */
         void move(int d, boolean round) { int n = rows.size(), i = sel; for (int k = 0; k < n; k++) { i += d; if (i < 0 || i >= n) { if (!round) return; i = (i + n) % n; } if (rows.get(i).ok != null) { sel = i; return; } } }
     }
-    static final class Row { String text, small, value = ""; Runnable ok; boolean head, mark; Album album; Row small(String s) { small = s; return this; } Row value(String v) { value = v; return this; } Row does(Runnable r) { ok = r; return this; } }
+    static final class Row { String text, small, value = ""; Runnable ok; boolean head, mark, heart; Album album; Album.Song song; Row small(String s) { small = s; return this; } Row value(String v) { value = v; return this; } Row does(Runnable r) { ok = r; return this; } }
     Page page() { return pages.isEmpty() ? null : pages.get(pages.size() - 1); }
     void show(Page p) { p.refill(); pages.add(p); changed(); }
-    void closePage() { if (!pages.isEmpty()) pages.remove(pages.size() - 1); if (page() != null) page().refill(); changed(); }
-    Album current() { return albums.isEmpty() ? null : albums.get(Scene.at(at, albums.size())); }
+    void closePage() { if (!pages.isEmpty()) pages.remove(pages.size() - 1).gone(); if (page() != null) page().refill(); changed(); }
+    Album current() { List<Album> l = row(); return l.isEmpty() ? null : l.get(Scene.at(at, l.size())); }
     static final String[] LOOKS = {"Midnight", "Hi-Fi", "Daylight"};
     int look() { return prefs.num("look", 0); }
     boolean covered() { return page() != null || setup != null || hunt != null; }
 
     // ---------------------------------------------------------------- start and stop
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); prefs = new Prefs(this); deck = Deck.get(this); art = new Art(this); library = new Library(this); scene = new Scene(this, art); scene.ears = this; scene.theme(look()); scene.quick(prefs.is("quick", false)); setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+        super.onCreate(b); prefs = new Prefs(this); deck = Deck.get(this); mixes = deck.mixes; art = new Art(this); library = new Library(this); scene = new Scene(this, art); scene.ears = this; scene.theme(look()); scene.quick(prefs.is("quick", false)); setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         for (int i = 0; i < 3; i++) soft.learned[i] = prefs.num("soft" + i, 0);
         FrameLayout root = new FrameLayout(this); gl = new Picture(this); hud = new Hud(this); root.addView(gl, new FrameLayout.LayoutParams(-1, -1)); root.addView(hud, new FrameLayout.LayoutParams(-1, -1)); setContentView(root); bars();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM); hud.requestFocus();
@@ -64,13 +73,13 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     /** Puts the last tape back in the deck, paused, at the place it was left. */
     private void restore() {
         String f = prefs.text("folder"), s = prefs.text("song"); if (deck.loaded()) f = deck.album.folder; if (f == null) return;
-        for (int i = 0; i < albums.size(); i++) if (albums.get(i).folder.equals(f)) {
-            Album a = albums.get(i); at = i; scene.go(at, true); if (deck.loaded()) return; List<Album.Song> o = Deck.arrange(a, false); int k = 0; for (int j = 0; j < o.size(); j++) if (o.get(j).path.equals(s)) k = j;
+        showShelf(f.startsWith(Mixes.MARK), false); List<Album> row = row(); for (int i = 0; i < row.size(); i++) if (row.get(i).folder.equals(f)) {
+            Album a = row.get(i); if (a.songs.isEmpty()) return; at = i; scene.go(at, true); if (deck.loaded()) return; List<Album.Song> o = Deck.arrange(a, false); int k = 0; for (int j = 0; j < o.size(); j++) if (o.get(j).path.equals(s)) k = j;
             deck.load(a, o, k, prefs.p.getLong("pos", 0), false); return;
         }
     }
     @Override protected void onResume() { super.onResume(); front = true; deck.listener = this; if (Build.VERSION.SDK_INT >= 0) gl.onResume(); if (setup != null) setup.returned(); filesReturned(); if (prefs.is("ready", false) && allowed()) scan(); changed(); tick.run(); }
-    @Override protected void onPause() { super.onPause(); front = false; deck.remember(); deck.rest(); gl.onPause(); h.removeCallbacks(tick); levels.stop(); if (told != null && !told.equals("\n\n")) send(new String[]{"", "", ""}); told = null; }
+    @Override protected void onPause() { super.onPause(); front = false; if (page() != null) page().gone(); deck.remember(); deck.rest(); gl.onPause(); h.removeCallbacks(tick); levels.stop(); if (told != null && !told.equals("\n\n")) send(new String[]{"", "", ""}); told = null; }
     @Override protected void onDestroy() { if (deck.listener == this) deck.listener = null; if (hunt != null) hunt.end(); super.onDestroy(); }
 
     boolean allowed() { return checkSelfPermission(Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED; }
@@ -88,19 +97,19 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     private void restoreLater() { if (!deck.loaded() && !open) restore(); }
     /** Shows a new list of tapes, staying on the same one if it is still there. */
     void place(List<Album> l) {
-        Album was = current(); Map<String, Album> old = new HashMap<String, Album>(); for (Album a : albums) old.put(a.folder, a);
+        Album was = albums.isEmpty() ? null : albums.get(Scene.at(onMixes ? otherAt : at, albums.size())); Map<String, Album> old = new HashMap<String, Album>(); for (Album a : albums) old.put(a.folder, a);
         for (Album a : l) { Album o = old.get(a.folder); if (o != null && o != a) { a.coverState = String.valueOf(o.picture).equals(String.valueOf(a.picture)) ? o.coverState : 0; a.version = o.version + (o.title.equals(a.title) && o.songs.size() == a.songs.size() && String.valueOf(o.picture).equals(String.valueOf(a.picture)) ? 0 : 1); } }
         int n = 0; if (was != null) for (int i = 0; i < l.size(); i++) if (l.get(i).folder.equals(was.folder)) n = i;
-        albums = l; at = n; deck.renew(l); scene.albums(l); scene.go(at, true); if (page() != null) page().refill();
+        albums = l; deck.renew(l); if (onMixes) otherAt = n; else { at = n; scene.albums(l); scene.go(at, true); } if (!l.isEmpty() && mixes.follow(l)) mixesChanged(null, true); if (page() != null) page().refill();
     }
-    private void move(int d) { int n = albums.size(); if (n == 0) return; long to = at + d; if (!Scene.ring(n)) to = Math.max(0, Math.min(n - 1, to)); if (to == at) return; at = to; scene.go(at, false); changed(); }
+    private void move(int d) { int n = row().size(); if (n == 0) return; long to = at + d; if (!Scene.ring(n)) to = Math.max(0, Math.min(n - 1, to)); if (to == at) return; at = to; scene.go(at, false); changed(); }
     /** Goes to a tape the short way round. */
-    void goTo(int i) { int n = albums.size(); long d = i - Scene.at(at, n); if (Scene.ring(n)) { if (d > n / 2) d -= n; if (d < -n / 2) d += n; } at += d; scene.go(at, false); changed(); }
+    void goTo(int i) { int n = row().size(); if (i < 0) return; long d = i - Scene.at(at, n); if (Scene.ring(n)) { if (d > n / 2) d -= n; if (d < -n / 2) d += n; } at += d; scene.go(at, false); changed(); }
     private static final String[] LETTERS = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
     /** 2 goes to the first tape starting with A, B or C, and pressing it again goes to the next one. 1 is for names that start with a number. */
     private void jump(int d) {
-        int n = albums.size(); if (n == 0 || d == 0) return; boolean byArtist = prefs.is("byArtist", false); int from = Scene.at(at, n), first = -1, next = -1;
-        for (int i = 0; i < n; i++) { Album a = albums.get(i); String s = Album.sortable(byArtist && !a.artist.isEmpty() ? a.artist : a.title); char c = s.isEmpty() ? ' ' : s.charAt(0); boolean hit = d == 1 ? !Character.isLetter(c) : LETTERS[d].indexOf(c) >= 0; if (hit) { if (first < 0) first = i; if (i > from && next < 0) next = i; } }
+        List<Album> row = row(); int n = row.size(); if (n == 0 || d == 0) return; boolean byArtist = !onMixes && prefs.is("byArtist", false); int from = Scene.at(at, n), first = -1, next = -1;
+        for (int i = 0; i < n; i++) { Album a = row.get(i); String s = Album.sortable(byArtist && !a.artist.isEmpty() ? a.artist : a.title); char c = s.isEmpty() ? ' ' : s.charAt(0); boolean hit = d == 1 ? !Character.isLetter(c) : LETTERS[d].indexOf(c) >= 0; if (hit) { if (first < 0) first = i; if (i > from && next < 0) next = i; } }
         String w = d == 1 ? "0\u20139" : LETTERS[d].toUpperCase(Locale.ROOT); if (first < 0) { note("No tapes under " + w); return; } goTo(next >= 0 ? next : first);
     }
     boolean isPlaying(Album a) { return a != null && deck.album != null && deck.album.folder.equals(a.folder); }
@@ -108,7 +117,7 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     // ---------------------------------------------------------------- the deck
     /** Takes a tape out. With a `list` it starts playing; without one it's only to look at, and nothing about the music changes. */
     void openTape(Album a, List<Album.Song> list, int song) {
-        if (a == null || open) return; while (!pages.isEmpty()) pages.remove(pages.size() - 1); open = true; view = null;
+        if (a == null || open) return; if (a.songs.isEmpty()) { note(Mixes.fixed(a) ? "Nothing here yet. Press * while a song plays" : "This tape is empty. Press # while a song plays"); return; } while (!pages.isEmpty()) pages.remove(pages.size() - 1); open = true; view = null;
         if (list == null && isPlaying(a) && deck.loaded()) { coming = null; shownSide = deck.side(); }
         else { coming = a; comingPlay = list != null; comingSongs = list != null ? list : Deck.arrange(a, prefs.mixed()); comingAt = song; shownSide = song < Album.sideA(comingSongs) ? 0 : 1; }
         scene.order(a, coming != null ? comingSongs : deck.order); scene.open(true, shownSide); hud.opening(); changed();
@@ -116,7 +125,7 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     @Override public void landed() { h.post(new Runnable() { @Override public void run() { if (open && coming != null) { Album a = coming; coming = null; if (comingPlay) start(a, comingSongs, comingAt); else { view = a; viewSongs = comingSongs; pick = comingAt; } } hud.landed(); changed(); } }); }
     @Override public void ask() { if (gl != null) gl.requestRender(); }
     /** Puts this tape in the deck and plays it. */
-    private void start(Album a, List<Album.Song> l, int i) { view = null; lastTape = a; lastSide = -1; deck.load(a, l, i, 0, true); }
+    private void start(Album a, List<Album.Song> l, int i) { if (Mixes.is(a) && mixes.find(a.folder) != null) a = mixes.find(a.folder); view = null; lastTape = a; lastSide = -1; deck.load(a, l, i, 0, true); }
     private void lookAt(int i) { if (i < 0 || i >= viewSongs.size()) return; pick = i; int s = i < Album.sideA(viewSongs) ? 0 : 1; if (s != shownSide) { shownSide = s; scene.side(s); } }
     void closeTape() { open = false; coming = null; view = null; scene.open(false, 0); hud.closing(); changed(); }
     /** Turns the tape over to look at the other side. The music plays on. */
@@ -128,7 +137,7 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     @Override public void deckChanged() {
         if (deck.loaded()) scene.order(deck.album, deck.order);
         if (open && coming == null && view == null && deck.loaded()) {
-            if (lastTape != null && deck.album != lastTape && !deck.album.folder.equals(lastTape.folder)) { int i = albums.indexOf(deck.album); if (i >= 0) { shownSide = deck.side(); goTo(i); scene.swap(at, shownSide); hud.opening(); } }    // on to the next tape
+            if (lastTape != null && deck.album != lastTape && !deck.album.folder.equals(lastTape.folder)) { int i = index(deck.album); if (i >= 0) { shownSide = deck.side(); goTo(i); scene.swap(at, shownSide); hud.opening(); } }    // on to the next tape
             else if (deck.side() != lastSide && lastSide >= 0) { shownSide = deck.side(); scene.side(shownSide); }
         }
         lastSide = deck.loaded() ? deck.side() : -1; lastTape = deck.album; if (deck.message != null) { note(deck.message); deck.message = null; } changed();
@@ -150,10 +159,11 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
         if (setup != null) return setup.words(); if (hunt != null) return hunt.words(); if (page() != null) return page().soft;
         if (open && (view != null || coming != null)) return new String[]{"", view != null || !comingPlay ? "Play" : "", view != null && Album.sideA(viewSongs) < viewSongs.size() ? "Flip" : ""};
         if (open) return new String[]{"Songs", peeking() ? "Play side" : deck.playing() ? "Pause" : "Play", deck.sideA >= deck.order.size() ? "" : "Flip"};
-        if (albums.isEmpty()) return new String[]{"Menu", scanning ? "" : "Look again", ""}; return new String[]{"Menu", "Open", deck.loaded() ? "Now playing" : ""};
+        if (onMixes) return new String[]{"Menu", current() == null || current().songs.isEmpty() ? "" : "Open", deck.loaded() ? "Now playing" : ""}; if (albums.isEmpty()) return new String[]{"Menu", scanning ? "" : "Look again", ""}; return new String[]{"Menu", "Open", deck.loaded() ? "Now playing" : ""};
     }
     /** Back to the tape in the deck, from wherever the shelf is. */
-    private void nowPlaying() { if (!deck.loaded()) return; for (int i = 0; i < albums.size(); i++) if (isPlaying(albums.get(i))) { goTo(i); openTape(albums.get(i), null, 0); return; } note("That tape isn't on the shelf any more"); }
+    private void nowPlaying() { if (!deck.loaded()) return; boolean m = Mixes.is(deck.album); if (index2(m) < 0) { note("That tape isn't on the shelf any more"); return; } showShelf(m, false); int i = index(deck.album); goTo(i); openTape(row().get(i), null, 0); }
+    private int index2(boolean m) { List<Album> l = m ? mixes.list : albums; for (int i = 0; i < l.size(); i++) if (isPlaying(l.get(i))) return i; return -1; }
     void key(int k) {
         note = null; if (k == SOFT + 1) k = OK;
         if (setup != null) { setup.key(k); changed(); return; }
@@ -161,22 +171,23 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
         Page p = page();
         if (p != null) {
             if (k == UP) p.move(-1, true); else if (k == DOWN) p.move(1, true); else if (k == OK) { if (p.sel < p.rows.size() && p.rows.get(p.sel).ok != null) p.rows.get(p.sel).ok.run(); }
-            else if (k == LEFT || k == RIGHT) { for (int i = 0; i < 6; i++) p.move(k == LEFT ? -1 : 1, false); } else if (k == BACK) closePage(); else if (k == SOFT) p.left(); else if (k == SOFT + 2) p.right(); changed(); return;
+            else if (k == LEFT || k == RIGHT) { for (int i = 0; i < 6; i++) p.move(k == LEFT ? -1 : 1, false); } else if (k == BACK) closePage(); else if (k == SOFT) p.left(); else if (k == SOFT + 2) p.right(); else if (k == STAR) p.star(); else if (k == POUND) p.pound(); changed(); return;
         }
         if (k == 0 && coming == null) { if (deck.loaded()) deck.toggle(); changed(); return; }      // pause and play, wherever the tapes are on screen
         if (open) {
+            Album.Song s = coming != null ? null : view != null ? viewSongs.get(pick) : deck.song(); if (s != null && (k == STAR || k == POUND)) { Album of = view != null ? view : deck.album; if (k == STAR) favourite(s, of); else addTo(s, of); changed(); return; }
             if (k == BACK) closeTape(); else if (coming != null) { if (k == OK) comingPlay = true; }
-            else if (view != null) { if (k == OK) start(view, viewSongs, pick); else if (k == UP || k == LEFT) lookAt(pick - 1); else if (k == DOWN || k == RIGHT) lookAt(pick + 1); else if (k == SOFT + 2 || k == POUND) flip(); }
+            else if (view != null) { if (k == OK) start(view, viewSongs, pick); else if (k == UP || k == LEFT) lookAt(pick - 1); else if (k == DOWN || k == RIGHT) lookAt(pick + 1); else if (k == SOFT + 2) flip(); }
             else if (k == OK) { if (peeking()) deck.play(shownSide == 0 ? 0 : deck.sideA); else deck.toggle(); }
-            else if (k == SOFT) songs(deck.album); else if (k == SOFT + 2 || k == POUND) flip(); else if (k == LEFT) deck.previous(); else if (k == RIGHT) deck.next();
+            else if (k == SOFT) songs(deck.album); else if (k == SOFT + 2) flip(); else if (k == LEFT) deck.previous(); else if (k == RIGHT) deck.next();
             else if (k == UP || k == DOWN) ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, k == UP ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER, android.media.AudioManager.FLAG_SHOW_UI);
             changed(); return;
         }
         boolean stack = look() == Scene.HIFI;     // the rack is a stack, so up and down go one by one
         if (k == LEFT) move(stack ? -5 : -1); else if (k == RIGHT) move(stack ? 5 : 1); else if (k == UP) move(stack ? -1 : -5); else if (k == DOWN) move(stack ? 1 : 5);
-        else if (k == OK) { if (albums.isEmpty()) { if (!allowed()) setup = new Setup(Setup.ASK, false); else scan(); } else openTape(current(), null, 0); }
-        else if (k == SOFT) show(menu()); else if (k == SOFT + 2) nowPlaying(); else if (k == STAR) { if (current() != null) findFor(current()); }
-        else if (k > 0 && k < 10) jump(k); else if (k == BACK) moveTaskToBack(true);
+        else if (k == OK) { if (row().isEmpty()) { if (!allowed()) setup = new Setup(Setup.ASK, false); else scan(); } else openTape(current(), null, 0); }
+        else if (k == SOFT) show(onMixes ? mixMenu(current().folder) : menu()); else if (k == POUND) { if (onMixes || !albums.isEmpty()) showShelf(!onMixes, true); } else if (k == SOFT + 2) nowPlaying(); else if (k == STAR) { if (!onMixes && current() != null) findFor(current()); }
+        else if (k > 0 && k < 10) jump(k); else if (k == BACK) { if (onMixes) showShelf(false, true); else moveTaskToBack(true); }
         changed();
     }
     private long taughtAt, windAt; private boolean held;
@@ -216,15 +227,16 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
         final List<Album.Song> l = isPlaying(a) && deck.loaded() ? deck.order : Deck.arrange(a, prefs.mixed());
         Page p = new Page() {
             @Override void fill() {
-                title = a.title; sub = a.artist; soft = new String[]{"Find cover", "Play", ""}; int n = Album.sideA(l);
+                title = a.title; sub = Mixes.is(a) ? count(l.size(), "song") : a.artist; soft = new String[]{Mixes.is(a) ? "Edit" : "Find cover", "Play", ""}; int n = Album.sideA(l);
                 for (int i = 0; i < l.size(); i++) {
-                    if (n < l.size() && (i == 0 || i == n)) { Row r = add(i == 0 ? "Side A" : "Side B"); r.head = true; } final int k = i; Album.Song s = l.get(i); Row r = add(s.title).value(s.length > 0 ? Album.clock(s.length) : ""); if (!s.artist.isEmpty() && !s.artist.equals(a.artist)) r.small(s.artist); r.mark = isPlaying(a) && deck.song() == s;
-                    r.does(new Runnable() { @Override public void run() { if (open && coming == null) { pages.clear(); if (isPlaying(a) && deck.order == l) deck.play(k); else start(a, l, k); shownSide = deck.side(); scene.side(shownSide); } else { goTo(albums.indexOf(a)); openTape(a, l, k); } changed(); } });
+                    if (n < l.size() && (i == 0 || i == n)) { Row r = add(i == 0 ? "Side A" : "Side B"); r.head = true; } final int k = i; Album.Song s = l.get(i); Row r = add(s.title).value(s.length > 0 ? Album.clock(s.length) : ""); if (!s.artist.isEmpty() && !s.artist.equals(a.artist)) r.small(s.artist); r.mark = isPlaying(a) && Mixes.spot(l, deck.song()) == i; r.song = s; r.heart = mixes.favourite(s);
+                    r.does(new Runnable() { @Override public void run() { if (open && coming == null) { pages.clear(); if (isPlaying(a) && deck.order == l) deck.play(k); else start(a, l, k); shownSide = deck.side(); scene.side(shownSide); } else { goTo(index(a)); openTape(a, l, k); } changed(); } });
                 }
             }
-            @Override void left() { findFor(a); }
+            @Override void left() { if (!Mixes.is(a)) findFor(a); else if (mixes.find(a.folder) != null && !mixes.find(a.folder).songs.isEmpty()) { closePage(); show(editSongs(a.folder)); } }
+            @Override void star() { favourite(rows.get(sel).song, a); } @Override void pound() { addTo(rows.get(sel).song, a); }
         };
-        p.refill(); for (int i = 0; i < p.rows.size(); i++) if (p.rows.get(i).mark) p.sel = i; pages.add(p); changed();
+        p.refill(); if (p.rows.isEmpty()) return; for (int i = 0; i < p.rows.size(); i++) if (p.rows.get(i).mark) p.sel = i; pages.add(p); changed();
     }
     private Runnable flips(final String k, final boolean d) { return new Runnable() { @Override public void run() { prefs.set(k, !prefs.is(k, d)); page().refill(); } }; }
     private void allSongs(StringBuilder s) { int n = 0; for (Album a : albums) n += a.songs.size(); s.append(count(albums.size(), "tape")).append(", ").append(count(n, "song")); }
@@ -257,6 +269,77 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
             title = "About"; soft = new String[]{"", "", ""}; String[][] t = {{"Tapedeck " + VERSION, "Part of T9Tools by riddlesdumbapps"}, {"Your music stays yours", "No account, no ads and nothing collected. The internet is only used to look for covers when you ask, and only the album's and artist's names are sent."}, {"Covers", "Album names come from MusicBrainz and pictures from the Cover Art Archive. Covers belong to their artists and labels."}, {"Lettering", "Rubik, Righteous, DM Serif Display, Bebas Neue, Monoton, Caveat and Barlow (SIL Open Font License), and Permanent Marker (Apache License)."}};
             for (String[] x : t) add(x[0]).small(x[1]).does(new Runnable() { @Override public void run() { } });
         } };
+    }
+
+    // ---------------------------------------------------------------- mixtapes
+    /** After a change to the mixtape in `folder` (null for any of them): the shelf, the deck and the lists catch up. */
+    private void mixesChanged(String folder, boolean saved) {
+        for (Album a : mixes.list) if (folder == null || a.folder.equals(folder)) { scene.reprint(a); if (view != null && view.folder.equals(a.folder)) scene.order(a, viewSongs); }
+        if (!saved) note("Couldn't save it. Is the phone's storage full?"); deck.edited(); if (onMixes) scene.albums(mixes.list); if (page() != null) page().refill(); changed();
+    }
+    /** Keeps the shelf on the same tape when others come or go. */
+    private void stayOn(String folder) { List<Album> l = mixes.list; int n = Scene.at(onMixes ? at : otherAt, Math.max(1, l.size())); for (int i = 0; i < l.size(); i++) if (l.get(i).folder.equals(folder)) n = i; if (onMixes) { at = n; scene.albums(l); scene.go(at, true); } else otherAt = n; }
+    private String shownMix() { List<Album> l = mixes.list; return l.get(Scene.at(onMixes ? at : otherAt, l.size())).folder; }
+    /** One press puts a song on the Favourites tape, another takes it off. */
+    void favourite(Album.Song s, Album from) {
+        if (s == null) return; Album f = mixes.find(Mixes.FAVOURITES); boolean off = mixes.favourite(s); note(off ? "Taken off Favourites" : "Added to Favourites"); mixesChanged(f.folder, off ? mixes.remove(f, s) : mixes.add(f, s, from));
+    }
+    /** The list of mixtapes to put a song on, with the last one used already chosen. Without any mixtapes yet, straight on to making the first. */
+    void addTo(final Album.Song s, final Album from) {
+        if (s == null) return; if (mixes.list.size() < 2) { newMix(s, from); return; }
+        Page p = new Page() { @Override void fill() {
+            title = "Add to a mixtape"; sub = s.title; soft = new String[]{"", "Add", ""}; add("New mixtape").does(new Runnable() { @Override public void run() { newMix(s, from); } });
+            for (final Album a : mixes.list) { if (Mixes.fixed(a)) continue; Row r = add(a.title).value(Mixes.spot(a.songs, s) >= 0 ? "On it" : count(a.songs.size(), "song")); r.album = a; r.does(new Runnable() { @Override public void run() { if (Mixes.spot(a.songs, s) >= 0) { note("It's already on " + a.title); return; } closePage(); put(a, s, from); } }); }
+        } };
+        p.refill(); String last = prefs.text("lastMix"); p.sel = 1; for (int i = 1; i < p.rows.size(); i++) if (p.rows.get(i).album.folder.equals(last)) p.sel = i; pages.add(p); changed();
+    }
+    private void put(Album a, Album.Song s, Album from) { prefs.set("lastMix", a.folder); note("Added to " + a.title); mixesChanged(a.folder, mixes.add(a, s, from)); }
+    /** Makes a mixtape, with a first song when there is one. */
+    private void newMix(final Album.Song s, final Album from) {
+        askName("Name your mixtape", "", mixes.freeName(), new Words() { @Override public void go(String t, String w) {
+            String stay = shownMix(); Album a = mixes.create(t); stayOn(s == null ? a.folder : stay); if (s != null) { if (page() != null && page().title.equals("Add to a mixtape")) closePage(); put(a, s, from); } else { pages.clear(); mixesChanged(a.folder, mixes.rename(a, t)); }
+        } });
+    }
+    AlertDialog asking;
+    /** One line to type on. Left empty, it uses the name shown in grey. */
+    private void askName(String title, String now, final String or, final Words w) {
+        final EditText e = new EditText(this); e.setSingleLine(true); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS); e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE); e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)}); e.setHint(or); e.setText(now); e.setSelection(e.length());
+        FrameLayout v = new FrameLayout(this); int q = Math.round(16 * getResources().getDisplayMetrics().density); v.setPadding(q, q / 2, q, 0); v.addView(e);
+        final Runnable go = new Runnable() { private boolean done; @Override public void run() { if (done) return; done = true; String t = e.getText().toString().trim(); w.go(t.isEmpty() ? or : t, ""); changed(); } };
+        asking = new AlertDialog.Builder(this).setTitle(title).setView(v).setPositiveButton("Save", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int i) { go.run(); } }).setNegativeButton("Cancel", null).show();
+        final AlertDialog d = asking; e.setOnEditorActionListener(new TextView.OnEditorActionListener() { @Override public boolean onEditorAction(TextView x, int a, KeyEvent k) { if (k != null && k.getAction() != KeyEvent.ACTION_DOWN) return true; d.dismiss(); go.run(); return true; } }); e.requestFocus();
+    }
+    /** What can be done with the mixtape in the middle of the shelf. */
+    private Page mixMenu(final String folder) {
+        return new Page() { @Override void fill() {
+            final Album a = mixes.find(folder); if (a == null) return; title = a.title; sub = count(a.songs.size(), "song"); soft = new String[]{"", "Choose", ""};
+            if (!a.songs.isEmpty()) add("Change the songs").small("Take songs off, or put them in another order").does(new Runnable() { @Override public void run() { show(editSongs(folder)); } });
+            if (!Mixes.fixed(a)) add("Rename").does(new Runnable() { @Override public void run() { askName("Rename mixtape", a.title, a.title, new Words() { @Override public void go(String t, String w) { mixesChanged(folder, mixes.rename(mixes.find(folder), t)); } }); } });
+            add("New mixtape").small("An empty tape. Press # while a song plays to add to it").does(new Runnable() { @Override public void run() { newMix(null, null); } });
+            if (!Mixes.fixed(a)) add("Delete this mixtape").does(new Runnable() { @Override public void run() { show(delete(folder)); } });
+            add("Tapedeck menu").small("Theme, cover art, song order and more").does(new Runnable() { @Override public void run() { show(menu()); } });
+        } };
+    }
+    private Page delete(final String folder) {
+        return new Page() { @Override void fill() {
+            final Album a = mixes.find(folder); if (a == null) return; title = "Delete " + a.title + "?"; sub = "The songs stay on your SD card."; soft = new String[]{"", "Choose", ""};
+            add("Keep it").does(new Runnable() { @Override public void run() { closePage(); } });
+            add("Delete it").does(new Runnable() { @Override public void run() { pages.clear(); boolean ok = mixes.delete(a); stayOn(null); mixesChanged(folder, ok); note(ok ? a.title + " is deleted" : "Couldn't save it. Is the phone's storage full?"); } });
+        } };
+    }
+    /** OK picks a song up, up and down carry it, OK puts it down. */
+    Page editSongs(final String folder) {
+        return new Page() {
+            private List<Album.Song> l; private boolean held, dirty;
+            @Override void fill() {
+                Album a = mixes.find(folder); if (a == null) return; if (!held && !dirty) l = new ArrayList<Album.Song>(a.songs); title = a.title; sub = held ? "Up and down move it. OK puts it down." : "OK picks a song up to move it."; soft = new String[]{held ? "" : "Take off", held ? "Put down" : "Move", ""};
+                for (int i = 0; i < l.size(); i++) { final Album.Song s = l.get(i); Row r = add(i + 1 + ".  " + s.title).value(held && i == sel ? "Moving" : ""); r.song = s; r.does(new Runnable() { @Override public void run() { held = !held; if (!held) keep(); refill(); } }); }
+            }
+            @Override void move(int d, boolean round) { if (!held) { super.move(d, round); return; } int to = sel + d; if (to < 0 || to >= l.size()) return; Collections.swap(l, sel, to); dirty = true; sel = to; refill(); }
+            private void keep() { if (!dirty) return; dirty = false; Album a = mixes.find(folder); if (a != null) mixesChanged(folder, mixes.songs(a, l)); }
+            @Override void gone() { held = false; keep(); }
+            @Override void left() { if (held || sel >= l.size()) return; Album.Song s = l.get(sel); Album a = mixes.find(folder); note("Took off " + s.title); mixesChanged(folder, mixes.remove(a, s)); if (rows.isEmpty()) closePage(); }
+        };
     }
 
     // ---------------------------------------------------------------- covers
@@ -315,7 +398,7 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     // ---------------------------------------------------------------- the first start, and the explanations
     final class Setup {
         static final int HELLO = 0, KEYS = 1, ASK = 2, TIPS = 3; int step, tip, key; final boolean again; boolean refused, asked; private final int[] taught = new int[3];
-        final String[][] tips = {{"Flick through your tapes", "Left and right go from tape to tape, up and down skip five. Number keys jump to a letter: 2 for A, B and C."}, {"OK takes a tape out", "Up and down pick a song, and OK again plays it. Until then, what you're listening to plays on."}, {"Every tape has two sides", "It turns over by itself halfway. Flip shows the other side. While a tape plays, left and right change the song. Hold them to wind."}, {"Close the phone", "The music keeps playing. Among your tapes, 0 pauses it and Now playing takes you back to it."}};
+        final String[][] tips = {{"Flick through your tapes", "Left and right go from tape to tape, up and down skip five. Number keys jump to a letter: 2 for A, B and C."}, {"OK takes a tape out", "Up and down pick a song, and OK again plays it. Until then, what you're listening to plays on."}, {"Every tape has two sides", "It turns over by itself halfway. Flip shows the other side. While a tape plays, left and right change the song. Hold them to wind."}, {"Make a mixtape", "While a song plays, press # to put it on a mixtape, or * to add it to your Favourites. Among your tapes, # takes you to your mixtapes and back."}, {"Close the phone", "The music keeps playing. Among your tapes, 0 pauses it and Now playing takes you back to it."}};
         Setup(int s, boolean again) { step = s; this.again = again; }
         boolean waiting() { return step == KEYS; }
         String[] words() { if (step == HELLO) return new String[]{"", "Start", ""}; if (step == KEYS) return new String[]{"", "", ""}; if (step == ASK) return new String[]{"", refused ? "Open settings" : "Allow", ""}; return new String[]{tip > 0 ? "Previous" : "", tip == tips.length - 1 ? "Done" : "Next", ""}; }

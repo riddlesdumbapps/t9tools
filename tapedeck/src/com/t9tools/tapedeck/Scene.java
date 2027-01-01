@@ -33,6 +33,11 @@ final class Scene {
     void albums(List<Album> l) { albums = l; refresh = true; ask(); }
     /** Goes to a tape; the row is a ring when there are enough tapes, so the number can be below 0 or past the end. */
     void go(double i, boolean now) { want = i; if (now) jump = true; ask(); }
+    /** Comes in from `from` and comes to rest at `to`, for changing to another shelf. */
+    void slide(double from, double to) { start = from; want = to; jump = true; ask(); }
+    private volatile double start = Double.NaN;
+    /** The songs of this tape changed, so print them as they are now. */
+    void reprint(Album a) { orders.remove(a.key()); ask(); }
     void open(boolean on, int side) { if (on && !wantOpen) { wantSide = side; turnNow = true; } wantOpen = on; ask(); }
     /** Puts the tape away, goes to another one and takes that out. */
     void swap(double i, int side) { swap = true; want = i; wantSide = side; turnNow = true; wantOpen = true; ask(); }
@@ -202,7 +207,7 @@ final class Scene {
     /** Moves everything on by dt seconds and draws it. True while something is still moving. */
     boolean frame(float dt) {
         frames++; dt = Math.min(dt, .05f); List<Album> l = albums; int n = l.size(); if (look != wantLook) dress(wantLook); boolean busy = upload(); if (refresh) { refresh = false; busy = true; }
-        if (jump) { jump = false; sel = want; vel = 0; }
+        if (jump) { jump = false; double f = start; start = Double.NaN; sel = Double.isNaN(f) ? want : f; vel = 0; }
         int steps = Math.max(1, (int) Math.ceil(dt / .004f)); float h = dt / steps; double far = Math.abs(want - sel);
         if (far > 7 && open == 0) sel = want - Math.signum(want - sel) * 7;      // a long jump only shows its last few tapes
         // the row waits until the tape is back in its case

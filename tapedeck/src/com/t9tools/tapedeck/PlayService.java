@@ -44,7 +44,7 @@ public class PlayService extends Service {
             .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)).setDeleteIntent(press("away")).setOngoing(on).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_TRANSPORT)
             .addAction(button(R.drawable.ic_prev, "Previous", "previous")).addAction(on ? button(R.drawable.ic_pause, "Pause", "toggle") : button(R.drawable.ic_play, "Play", "toggle")).addAction(button(R.drawable.ic_next, "Next", "next"))
             .setStyle(new Notification.MediaStyle().setMediaSession(deck.session().getSessionToken()).setShowActionsInCompactView(0, 1, 2));
-        if (deck.album != null) picture(deck.album); if (cover != null) b.setLargeIcon(cover);
+        Album of = deck.pictured(); if (of != null) picture(of); if (cover != null) b.setLargeIcon(cover);
         if (!on) b.setTimeoutAfter(10 * MINUTE);
         boolean hold = on || deck.waiting(); h.removeCallbacks(idle); if (!on) h.postDelayed(idle, MINUTE);
         try {

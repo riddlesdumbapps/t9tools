@@ -12,12 +12,12 @@ An 80s cassette player for keypad phones, made for the Sonim XP3+ 5G (X320, 480x
 - Kind, simple wording. The version number is in the file name.
 
 ## Keys
-Shelf: Left/Right one tape, Up/Down five, 2-9 jump by letter (1 = numbers), 0 pause/play, * find a cover, OK takes the tape out. Soft keys: Menu, Open, Now playing (opens the tape in the deck).
-A tape that is out to look at: nothing about the music changes. Up/Down pick a song, OK plays it, Flip or # turns it, 0 pauses what is playing, Back puts it away.
-Playing tape: OK or 0 pause, Left/Right song (hold to wind), Up/Down volume, Flip or # looks at the other side and OK then plays that side. Soft keys: Songs, Pause, Flip. Back returns to the shelf, music plays on. The tape turns itself when side A ends.
+Shelf: Left/Right one tape, Up/Down five, 2-9 jump by letter (1 = numbers), 0 pause/play, * find a cover, # the other shelf (albums or mixtapes), OK takes the tape out. Soft keys: Menu, Open, Now playing (opens the tape in the deck).
+A tape that is out to look at: nothing about the music changes. Up/Down pick a song, OK plays it, * and # keep that song (see mixtapes), Flip turns it, 0 pauses what is playing, Back puts it away.
+Playing tape: OK or 0 pause, Left/Right song (hold to wind), Up/Down volume, * favourite, # add to a mixtape, Flip looks at the other side and OK then plays that side. Soft keys: Songs, Pause, Flip. Back returns to the shelf, music plays on. The tape turns itself when side A ends.
 
 ## How it is put together
-Plain Java, no Gradle. MainActivity (keys and pages), Hud (text drawn over the scene), Scene (OpenGL ES 2 tapes, only redraws while something moves), Art (jackets, spines, labels, blank mixtape), Library (scan, saved in tapes.json), Deck (gapless playing, media session), PlayService (keeps playing when closed), Levels (the light bars, read from the song itself, no microphone), Covers and Hunt (cover finder), SoftKeys (same as To-Do).
+Plain Java, no Gradle. MainActivity (keys and pages), Hud (text drawn over the scene), Scene (OpenGL ES 2 tapes, only redraws while something moves), Art (jackets, spines, labels, blank mixtape), Library (scan, saved in tapes.json), Deck (gapless playing, media session), Mixes (mixtapes and Favourites, saved in mixtapes.json), PlayService (keeps playing when closed), Levels (the light bars, read from the song itself, no microphone), Covers and Hunt (cover finder), SoftKeys (same as To-Do).
 Covers come from MusicBrainz and the Cover Art Archive: no key, one request a second. The pictures belong to the labels and are only kept on the phone.
 assets/shapes.bin and the icons are generated: see tools/ (three.js; the scene source is in tools/concept).
 
@@ -42,6 +42,13 @@ Font licences are in licenses/ (SIL Open Font License; Permanent Marker is Apach
 - Opening a tape only shows it; OK plays (tests playing, anotherTapeOpensOnce). MainActivity.view is the tape being looked at.
 - Tape drawn 9% larger (Scene.OUT), song print as large as the side's song count allows (Art.size).
 - Now playing soft key instead of Songs on the shelf; 0 pauses, with the hint on screen.
+
+## 0.5.0
+- While a song plays: * puts it on Favourites or takes it off, # opens the list of mixtapes with the last used one chosen (so # then OK). Same keys work on the chosen song of a tape that is only out to look at, and in the song list. # used to be a second Flip key; Flip is on the right soft key only now.
+- Shelf: # swaps between albums and mixtapes; Back on the mixtapes goes to the albums. Left soft key there is the mixtape's own menu (change songs, rename, new, delete).
+- A mixtape is an Album with folder "mix:..." (Mixes.is). Albums in Mixes are never changed in place, because the painter thread reads them: every change makes a new one with a higher version.
+- Taking off the song that is playing lets it finish (Deck.edited, Deck.prune). Songs are found back after their folder is renamed (Mixes.follow).
+- Tests: mixtapes, mixHifi, mixDaylight, mixMidnight.
 
 ## 0.4.1
 - Playing is notification 1 (foreground service), paused is notification 2 (ordinary, clearable, times out after 10 minutes). They must never share an ID: Android 14 removes the foreground flag later on its own thread, and an update with the same ID can inherit it and FLAG_NO_CLEAR. Robolectric doesn't model that, so a test passing with one ID proves nothing.

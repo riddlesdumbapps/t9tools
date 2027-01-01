@@ -6,7 +6,7 @@ Apps for keypad phones, made to be used without a touch screen. Everything works
 | --- | --- | --- |
 | [Launchpad](launchpad) | Home screen: a 3x3 grid, quick launch keys, notifications, themes | 1.0.3 |
 | [Pigeon](pigeon) | Signal messages, groups and calls with keys only | 0.2.0 |
-| [Tapedeck](tapedeck) | Music player with cassettes | 0.4.1 |
+| [Tapedeck](tapedeck) | Music player with cassettes and mixtapes | 0.5.0 |
 | [Weigh-In](weigh-in) | Daily weight, trend chart and goal | 2.1 |
 | [To-Do](to-do) | Lists with reminders | 1.7 |
 | [Nutrition Buddy](nutrition-buddy) | Food log, barcode scanning, fasting and keto | 4.0 |

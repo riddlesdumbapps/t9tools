@@ -19,9 +19,9 @@ final class Deck implements MediaPlayer.OnCompletionListener, MediaPlayer.OnErro
     private MediaPlayer now, next; private boolean linked, ready, wanted, focus, resumeLater; private long startAt; private int failures;
     private final AudioManager audio; private MediaSession session; private final Handler h = new Handler(Looper.getMainLooper());
     /** The shelf in its order, for going on to the next tape. */
-    List<Album> shelf = new ArrayList<Album>();
+    List<Album> shelf = new ArrayList<Album>(); final Mixes mixes;
 
-    private Deck(Context c) { this.c = c; prefs = new Prefs(c); audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); }
+    private Deck(Context c) { this.c = c; prefs = new Prefs(c); mixes = new Mixes(c); audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); }
 
     // ---------------------------------------------------------------- the tape
     boolean loaded() { return album != null && !order.isEmpty(); }
@@ -47,7 +47,20 @@ final class Deck implements MediaPlayer.OnCompletionListener, MediaPlayer.OnErro
     }
     void play(int i) { if (i >= 0 && i < order.size()) { failures = 0; open(i, 0, true); } }
     /** Keeps playing the same song when the play order changes. */
-    void reorder() { if (!loaded()) return; Album.Song s = song(); order = arrange(album, prefs.mixed()); if (prefs.mixed()) { order.remove(s); order.add(0, s); } sideA = Album.sideA(order); at = Math.max(0, order.indexOf(s)); prepareNext(); changed(); }
+    void reorder() { if (!loaded()) return; Album.Song s = song(); order = arrange(album, prefs.mixed()); int i = Mixes.spot(order, s); if (prefs.mixed() || i < 0) { if (i >= 0) order.remove(i); order.add(0, s); i = 0; } at = i; sideA = Album.sideA(order); prepareNext(); changed(); }
+    /** The mixtape in the deck was changed. The song that is playing plays on, even when it was taken off; then it's gone from the tape as soon as another one starts. */
+    void edited() {
+        Album n = album == null ? null : mixes.find(album.folder); if (n == null || n == album || !loaded()) return; Album.Song s = song(); album = n; List<Album.Song> l = new ArrayList<Album.Song>();
+        if (prefs.mixed()) { for (Album.Song x : order) { int i = Mixes.spot(n.songs, x); if (i >= 0) l.add(n.songs.get(i)); } for (Album.Song x : n.songs) if (Mixes.spot(l, x) < 0) l.add(x); } else l.addAll(n.songs);
+        int i = Mixes.spot(l, s); if (i < 0) l.add(i = Math.min(at, l.size()), s); order = l; at = i; sideA = Album.sideA(l); prepareNext(); changed();
+    }
+    private void prune() {
+        if (!Mixes.is(album)) return; Album.Song s = order.get(at); List<Album.Song> l = new ArrayList<Album.Song>(); for (Album.Song x : order) if (x == s || Mixes.spot(album.songs, x) >= 0) l.add(x); if (l.size() == order.size()) return; order = l; at = l.indexOf(s); sideA = Album.sideA(l);
+    }
+    /** The album whose cover suits the song that is playing. */
+    Album pictured() {
+        if (!Mixes.is(album) || song() == null) return album; for (Album a : shelf) if (Mixes.spot(a.songs, song()) >= 0) return a; Album a = new Album(); a.folder = String.valueOf(new java.io.File(song().path).getParent()); a.songs.add(song()); return a;
+    }
     /** The shelf was read again: hold on to the new copy of the same album. */
     void renew(List<Album> l) {
         shelf = l; if (album == null) return;
@@ -57,7 +70,7 @@ final class Deck implements MediaPlayer.OnCompletionListener, MediaPlayer.OnErro
     /** What comes after the last song has changed. */
     void endChanged() { if (at + 1 >= order.size()) prepareNext(); changed(); }
     private void open(int i, long pos, boolean play) {
-        at = i; startAt = pos; ready = false; drop(now); drop(next); now = next = null; linked = false; wanted = play;
+        at = i; prune(); i = at; startAt = pos; ready = false; drop(now); drop(next); now = next = null; linked = false; wanted = play;
         if (play && !focus()) wanted = false;
         final MediaPlayer m = make(order.get(i)); if (m == null) { failed(); return; }
         now = m;
@@ -91,13 +104,14 @@ final class Deck implements MediaPlayer.OnCompletionListener, MediaPlayer.OnErro
     @Override public void onCompletion(MediaPlayer m) {
         if (m != now) return; boolean again = at + 1 >= order.size();
         // Android has already started the next one by itself
-        if (linked && next != null) { drop(now); now = next; next = null; linked = false; try { if (!now.isPlaying()) now.start(); } catch (IllegalStateException e) { open(again ? 0 : at + 1, 0, true); return; } ready = true; startAt = 0; at = again ? 0 : at + 1; failures = 0; prepareNext(); changed(); return; }
+        if (linked && next != null) { drop(now); now = next; next = null; linked = false; try { if (!now.isPlaying()) now.start(); } catch (IllegalStateException e) { open(again ? 0 : at + 1, 0, true); return; } ready = true; startAt = 0; at = again ? 0 : at + 1; prune(); failures = 0; prepareNext(); changed(); return; }
         advance();
     }
     private void advance() {
         if (at + 1 < order.size()) { open(at + 1, 0, true); return; }
         int e = prefs.end(); if (e == Prefs.AGAIN) { open(0, 0, true); return; }
-        if (e == Prefs.NEXT && !shelf.isEmpty()) { int i = shelf.indexOf(album); Album a = shelf.get((i + 1) % shelf.size()); int f = failures; load(a, 0, 0, true); failures = f; return; }
+        List<Album> row = new ArrayList<Album>(); int i = -1; for (Album a : Mixes.is(album) ? mixes.list : shelf) { if (a.folder.equals(album.folder)) i = row.size(); else if (a.songs.isEmpty()) continue; row.add(a); }
+        if (e == Prefs.NEXT && !row.isEmpty() && !row.get((i + 1) % row.size()).songs.isEmpty()) { Album a = row.get((i + 1) % row.size()); int f = failures; load(a, 0, 0, true); failures = f; return; }
         open(0, 0, false); if (service != null) service.show();
     }
     @Override public boolean onError(MediaPlayer m, int what, int extra) { if (m == next) { drop(next); next = null; linked = false; } else if (m == now) failed(); return true; }
@@ -120,7 +134,7 @@ final class Deck implements MediaPlayer.OnCompletionListener, MediaPlayer.OnErro
     }
     /** Puts the last tape back at the place it was left, when the app was closed in between. */
     void restore() {
-        String f = prefs.text("folder"), s = prefs.text("song"); if (loaded() || f == null) return; for (Album a : new Library(c).load()) if (a.folder.equals(f)) { List<Album.Song> l = arrange(a, false); int k = 0; for (int i = 0; i < l.size(); i++) if (l.get(i).path.equals(s)) k = i; load(a, l, k, prefs.p.getLong("pos", 0), false); return; }
+        String f = prefs.text("folder"), s = prefs.text("song"); if (loaded() || f == null) return; for (Album a : f.startsWith(Mixes.MARK) ? mixes.list : new Library(c).load()) if (a.folder.equals(f) && !a.songs.isEmpty()) { List<Album.Song> l = arrange(a, false); int k = 0; for (int i = 0; i < l.size(); i++) if (l.get(i).path.equals(s)) k = i; load(a, l, k, prefs.p.getLong("pos", 0), false); return; }
     }
     void toggle() { if (wanted) pause(); else resume(); }
     void resume() {
