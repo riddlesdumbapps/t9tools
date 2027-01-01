@@ -109,13 +109,13 @@ note The pictures show made-up sample data.
 
 app com.t9tools.tapedeck
 name Tapedeck
-version 0.4.1
-code 5
+version 0.5.0
+code 6
 sdk 26
-size 464572
-sha256 9de7196de0df42351b70430a086824f9d453d964cb222922deb8606e19d92a16
-url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Tapedeck-0.4.1.apk
-date 2026-12-30
+size 472764
+sha256 8cff83ceef85e1b00e2ac6f33afcf0cd7c96e430880cac1d05262ddbcf51d1c9
+url https://github.com/riddlesdumbapps/t9tools/releases/download/tapedeck-0.5.0/Tapedeck-0.5.0.apk
+date 2027-01-01
 about Music player with cassettes
 key 4
 tag Music
@@ -125,17 +125,26 @@ line Meet Cassette Flow, a beautiful way through your albums that you’ll only 
 intro The XP3+ 5G’s tall screen is almost the shape of a cassette standing on end, and Tapedeck makes the most of it. Press left or right and your albums glide past in 3D. Press OK to take a tape out, read the song names on the shell and press play.
 pic tapedeck-mid0-14713ddb.webp Cassette Flow
 pic tapedeck-mid2-c9b01184.webp Playing, in Midnight
+pic tapedeck-mixtape-f309ce83.webp Your own mixtapes
+pic tapedeck-mixplay-1f90a102.webp A mixtape playing
 pic tapedeck-hifi-shelf-be1b62c2.webp Cassette Flow in Hi-Fi
 pic tapedeck-hifi-play-3f9da7ea.webp Hi-Fi, with needles
 pic tapedeck-day-shelf-0171dbd8.webp Cassette Flow in Daylight
 feat Cassette Flow | Every album is a cassette in its own cover, lit and turning as it slides by. Left and right move one tape, and number keys jump to a letter.
 feat Shaped like your screen | A cassette case is tall and narrow, and so is the display. The cover you’re on stands in the middle, with the next tapes waiting on each side.
+feat Make a mixtape | Hear a song you love? Press pound to put it on a mixtape, or star to add it to your Favourites. Mixtapes get their own shelf, with your song list written on the cover by hand.
 feat Turn the tape over | Side A and Side B split the album in two. Flipping to look never stops the music.
-feat Missing cover? It will look | Press the star key and Tapedeck searches free cover art libraries, then asks before it saves one.
+feat Missing cover? It will look | Press the star key on an album and Tapedeck searches free cover art libraries, then asks before it saves one.
 feat Three looks | Midnight is neon, Hi-Fi is wood and needles, Daylight is bright and pastel.
 note Tapedeck plays files you already have. Put them on the SD card in a folder called music, with one folder inside it for each album.
 note The albums in these pictures are made up.
 note The pictures show made-up sample data.
+new Make your own mixtapes
+new Press pound while a song plays to put it on a mixtape
+new Press star to add a song to your Favourites, and again to take it off
+new Pound on the main screen switches between your albums and your mixtapes
+new Flip a tape with the right softkey; pound no longer does that
+was 5 0.4.1
 
 app com.t9tools.todo
 name To-Do
