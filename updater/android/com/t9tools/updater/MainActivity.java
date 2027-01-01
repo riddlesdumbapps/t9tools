@@ -98,8 +98,9 @@ public class MainActivity extends Activity implements Host {
     private int page; private Pics pics; private Typeface[] faces;
     private void theme() {
         if (faces == null) { faces = new Typeface[4]; String[] n = {"text", "bold", "wide", "game"}; for (int i = 0; i < 4; i++) try { faces[i] = Typeface.createFromAsset(getAssets(), n[i] + ".ttf"); } catch (RuntimeException e) { faces[i] = i == 0 ? Typeface.DEFAULT : Typeface.DEFAULT_BOLD; } }
-        page = app.page(); hidden = !app.onPhone(); Window w = getWindow(); w.setStatusBarColor(page); w.setNavigationBarColor(app.under()); w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(page));
-        int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE; if (page == App.SUN) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (hidden) f |= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY; w.getDecorView().setSystemUiVisibility(f);
+        page = app.page(); hidden = !app.onPhone(); Window w = getWindow(); w.setStatusBarColor(page); w.setNavigationBarColor(app.under()); w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(app.under()));
+        // not LAYOUT_STABLE: with it, the hidden bar at the bottom still takes up its space
+        w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS); int f = 0; if (page == App.SUN) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (hidden) f |= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY; w.getDecorView().setSystemUiVisibility(f);
     }
 
     // ---- Drawing
