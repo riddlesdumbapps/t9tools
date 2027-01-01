@@ -170,8 +170,22 @@ public class DeckTest {
     }
     static final int STAR = KeyEvent.KEYCODE_STAR, POUND = KeyEvent.KEYCODE_POUND;
     /** Types a name in the box that is open and presses Save. Null leaves it empty. */
-    void name(String t) throws Exception { assertTrue(a.asking.isShowing()); if (t != null) edit(a.asking.getWindow().getDecorView()).setText(t); a.asking.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); run(.1f); assertFalse(a.asking.isShowing()); }
-    static android.widget.EditText edit(View v) { if (v instanceof android.widget.EditText) return (android.widget.EditText) v; if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) { android.widget.EditText e = edit(((ViewGroup) v).getChildAt(i)); if (e != null) return e; } return null; }
+    void name(String t) throws Exception { assertTrue(a.asking.isShowing()); if (t != null) a.asking.boxes[0].setText(t); askOk(); run(.1f); assertFalse(a.asking.isShowing()); }
+    void askOk() { long t = android.os.SystemClock.uptimeMillis(); a.asking.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, OK, 0)); a.asking.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, OK, 0)); }
+    /** The page for typing can be read in every look, says what to do, and stays clear of the keyboard. */
+    void readable(String n) throws Exception {
+        View v = ((ViewGroup) a.asking.findViewById(android.R.id.content)).getChildAt(0); v.measure(View.MeasureSpec.makeMeasureSpec(480, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(854, View.MeasureSpec.EXACTLY)); v.layout(0, 0, 480, 854); Bitmap b = Bitmap.createBitmap(480, 854, Bitmap.Config.ARGB_8888); v.draw(new Canvas(b)); try (FileOutputStream o = new FileOutputStream("out/shots/" + n + ".png")) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        for (android.widget.EditText e : a.asking.boxes) { int back = b.getPixel(e.getLeft() + 240, e.getTop() + 6); assertEquals(Ask.BOX[a.look()], back); assertTrue(Art.contrast(e.getCurrentTextColor(), back) > 7); int h = e.getCurrentHintTextColor(); assertTrue(Art.contrast(Art.mix(back, h | 0xFF000000, (h >>> 24) / 255f), back) > 4.5f); }
+        ViewGroup g = (ViewGroup) v; assertTrue("" + g.getChildAt(g.getChildCount() - 1).getBottom(), g.getChildAt(g.getChildCount() - 1).getBottom() < 600);
+    }
+    @Test public void typing() throws Exception {
+        start(true); settle(); press(OK); run(2); settle(); press(OK); run(.5f); settle();
+        for (int i = 0; i < 3; i++) { a.prefs.set("look", i); a.scene.theme(i); run(.2f); press(POUND); if (a.page() != null) press(UP, OK); readable("ask-empty-" + i); a.asking.boxes[0].setText("Summer Nights"); readable("ask-typed-" + i); askOk(); askOk(); run(.1f); assertEquals(i + 2, a.mixes.list.size()); if (a.page() != null) press(BACK); }
+        // the keyboard's own OK, Back, and the two boxes of the cover search
+        press(POUND, UP, OK); a.asking.boxes[0].setText("By Keyboard"); a.asking.boxes[0].onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE); run(.1f); assertNotNull(mix("By Keyboard")); assertFalse(a.asking.isShowing());
+        int n = a.mixes.list.size(); press(POUND, UP, OK); a.asking.boxes[0].setText("No"); a.asking.onBackPressed(); run(.1f); assertFalse(a.asking.isShowing()); assertEquals(n, a.mixes.list.size());
+        final String[] got = new String[2]; a.askWords("Road Mix 86", "", new MainActivity.Words() { public void go(String t, String w) { got[0] = t; got[1] = w; } }); readable("ask-cover"); a.asking.boxes[1].setText("The Vans"); askOk(); assertEquals("Road Mix 86", got[0]); assertEquals("The Vans", got[1]);
+    }
     static String titles(List<Album.Song> l) { StringBuilder b = new StringBuilder(); for (Album.Song s : l) b.append(s.title.charAt(0)); return b.toString(); }
     Album mix(String t) { for (Album x : a.mixes.list) if (x.title.equals(t)) return x; return null; }
     /** From a song that is playing to a mixtape that plays, and everything that can be done to it, with the keypad alone. */
@@ -194,7 +208,7 @@ public class DeckTest {
         // on to the next mixtape by itself, and now playing finds its way between the shelves
         a.prefs.set("end", Prefs.NEXT); press(POUND); run(1); assertFalse(a.onMixes); assertEquals(was, a.at); press(SR); run(2); settle(); assertTrue(a.onMixes); assertTrue(a.open); assertEquals("Road Trip", a.current().title); a.deck.play(1); run(.3f); a.deck.onCompletion(player()); run(4); settle(); assertEquals("Favourites", a.deck.album.title); assertEquals("Favourites", a.current().title); a.scene.levels(bars()); shot("mix-fav-playing"); press(BACK); run(1.5f);
         // its own menu
-        while (!a.current().title.equals("Mixtape 1")) press(RIGHT); press(SL); shot("mix-menu"); press(DOWN, OK); shadowOf(android.os.Looper.getMainLooper()).idle(); edit(a.asking.getWindow().getDecorView()).onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE); assertNotNull(mix("Mixtape 1")); press(OK); name("Kitchen"); assertEquals("Kitchen", a.page().title); press(DOWN, DOWN, OK); shot("mix-delete"); press(OK); assertNotNull(mix("Kitchen")); press(OK, DOWN, OK); assertNull(mix("Kitchen")); assertNull(a.page()); assertEquals(2, a.row().size()); run(1);
+        while (!a.current().title.equals("Mixtape 1")) press(RIGHT); press(SL); shot("mix-menu"); press(DOWN, OK); shadowOf(android.os.Looper.getMainLooper()).idle(); a.asking.boxes[0].onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE); assertNotNull(mix("Mixtape 1")); press(OK); name("Kitchen"); assertEquals("Kitchen", a.page().title); press(DOWN, DOWN, OK); shot("mix-delete"); press(OK); assertNotNull(mix("Kitchen")); press(OK, DOWN, OK); assertNull(mix("Kitchen")); assertNull(a.page()); assertEquals(2, a.row().size()); run(1);
         press(SL); while (!a.page().rows.get(a.page().sel).text.equals("New mixtape")) press(DOWN); press(OK); name("Empty One"); assertEquals("Empty One", a.current().title); run(1); settle(); shot("mix-empty"); press(OK); assertFalse(a.open); assertNotNull(a.note);
         // the folder of an album gets another name, and the app is started again
         File f = new File(from.folder), g = new File(f.getParentFile(), "Moved"); assertTrue(f.renameTo(g)); for (File x : g.listFiles()) if (x.getName().endsWith(".mp3")) { int i = Integer.parseInt(x.getName().substring(0, 2)) - 1; meta(x, MediaMetadataRetriever.METADATA_KEY_TITLE, WORDS[i]); meta(x, MediaMetadataRetriever.METADATA_KEY_DURATION, "240000"); } a.scan(); settle(); assertTrue(mix("Road Trip").songs.get(0).path, a.mixes.list.size() == 3);

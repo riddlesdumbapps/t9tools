@@ -8,7 +8,6 @@ import android.net.Uri;
 import android.opengl.GLSurfaceView;
 import android.os.*;
 import android.provider.*;
-import android.text.InputType;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
@@ -17,7 +16,7 @@ import javax.microedition.khronos.opengles.GL10;
 
 /** Keys in, screens out. The 3D picture is in Scene, everything written on top of it in Hud, the music in Deck. */
 public class MainActivity extends Activity implements Deck.Listener, Scene.Ears {
-    static final String VERSION = "0.5.0";
+    static final String VERSION = "0.5.1";
     static final int UP = 10, DOWN = 11, LEFT = 12, RIGHT = 13, OK = 14, BACK = 15, STAR = 16, POUND = 17, SOFT = 20;
     Prefs prefs; Deck deck; Art art; Library library; Scene scene; Hud hud; GLSurfaceView gl; Levels levels = new Levels();
     final SoftKeys soft = new SoftKeys(); final Handler h = new Handler(Looper.getMainLooper());
@@ -80,7 +79,7 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     }
     @Override protected void onResume() { super.onResume(); front = true; deck.listener = this; if (Build.VERSION.SDK_INT >= 0) gl.onResume(); if (setup != null) setup.returned(); filesReturned(); if (prefs.is("ready", false) && allowed()) scan(); changed(); tick.run(); }
     @Override protected void onPause() { super.onPause(); front = false; if (page() != null) page().gone(); deck.remember(); deck.rest(); gl.onPause(); h.removeCallbacks(tick); levels.stop(); if (told != null && !told.equals("\n\n")) send(new String[]{"", "", ""}); told = null; }
-    @Override protected void onDestroy() { if (deck.listener == this) deck.listener = null; if (hunt != null) hunt.end(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (deck.listener == this) deck.listener = null; if (hunt != null) hunt.end(); if (asking != null) asking.dismiss(); super.onDestroy(); }
 
     boolean allowed() { return checkSelfPermission(Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED; }
     void askAllowed() { requestPermissions(Build.VERSION.SDK_INT >= 33 ? new String[]{Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_IMAGES} : new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 1); }
@@ -296,25 +295,21 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
     private void put(Album a, Album.Song s, Album from) { prefs.set("lastMix", a.folder); note("Added to " + a.title); mixesChanged(a.folder, mixes.add(a, s, from)); }
     /** Makes a mixtape, with a first song when there is one. */
     private void newMix(final Album.Song s, final Album from) {
-        askName("Name your mixtape", "", mixes.freeName(), new Words() { @Override public void go(String t, String w) {
+        askName("Name your mixtape", s == null ? "" : "First song: " + s.title, "", mixes.freeName(), new Words() { @Override public void go(String t, String w) {
             String stay = shownMix(); Album a = mixes.create(t); stayOn(s == null ? a.folder : stay); if (s != null) { if (page() != null && page().title.equals("Add to a mixtape")) closePage(); put(a, s, from); } else { pages.clear(); mixesChanged(a.folder, mixes.rename(a, t)); }
         } });
     }
-    AlertDialog asking;
+    Ask asking;
     /** One line to type on. Left empty, it uses the name shown in grey. */
-    private void askName(String title, String now, final String or, final Words w) {
-        final EditText e = new EditText(this); e.setSingleLine(true); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS); e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE); e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)}); e.setHint(or); e.setText(now); e.setSelection(e.length());
-        FrameLayout v = new FrameLayout(this); int q = Math.round(16 * getResources().getDisplayMetrics().density); v.setPadding(q, q / 2, q, 0); v.addView(e);
-        final Runnable go = new Runnable() { private boolean done; @Override public void run() { if (done) return; done = true; String t = e.getText().toString().trim(); w.go(t.isEmpty() ? or : t, ""); changed(); } };
-        asking = new AlertDialog.Builder(this).setTitle(title).setView(v).setPositiveButton("Save", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int i) { go.run(); } }).setNegativeButton("Cancel", null).show();
-        final AlertDialog d = asking; e.setOnEditorActionListener(new TextView.OnEditorActionListener() { @Override public boolean onEditorAction(TextView x, int a, KeyEvent k) { if (k != null && k.getAction() != KeyEvent.ACTION_DOWN) return true; d.dismiss(); go.run(); return true; } }); e.requestFocus();
+    private void askName(String title, String about, String now, final String or, final Words w) {
+        asking = new Ask(this, title, about, (now.isEmpty() ? "Type a name, then press OK. Leave it empty for " + or.replace(' ', '\u00a0') + "." : "Change the name, then press OK.") + "\nIf OK only finishes a word, press it again.", "Save", null, new String[]{now}, new String[]{or}, new Words() { @Override public void go(String t, String x) { w.go(t.isEmpty() ? or : t, ""); } }); asking.show();
     }
     /** What can be done with the mixtape in the middle of the shelf. */
     private Page mixMenu(final String folder) {
         return new Page() { @Override void fill() {
             final Album a = mixes.find(folder); if (a == null) return; title = a.title; sub = count(a.songs.size(), "song"); soft = new String[]{"", "Choose", ""};
             if (!a.songs.isEmpty()) add("Change the songs").small("Take songs off, or put them in another order").does(new Runnable() { @Override public void run() { show(editSongs(folder)); } });
-            if (!Mixes.fixed(a)) add("Rename").does(new Runnable() { @Override public void run() { askName("Rename mixtape", a.title, a.title, new Words() { @Override public void go(String t, String w) { mixesChanged(folder, mixes.rename(mixes.find(folder), t)); } }); } });
+            if (!Mixes.fixed(a)) add("Rename").does(new Runnable() { @Override public void run() { askName("Rename mixtape", a.title, a.title, a.title, new Words() { @Override public void go(String t, String w) { mixesChanged(folder, mixes.rename(mixes.find(folder), t)); } }); } });
             add("New mixtape").small("An empty tape. Press # while a song plays to add to it").does(new Runnable() { @Override public void run() { newMix(null, null); } });
             if (!Mixes.fixed(a)) add("Delete this mixtape").does(new Runnable() { @Override public void run() { show(delete(folder)); } });
             add("Tapedeck menu").small("Theme, cover art, song order and more").does(new Runnable() { @Override public void run() { show(menu()); } });
@@ -388,10 +383,8 @@ public class MainActivity extends Activity implements Deck.Listener, Scene.Ears 
         if (code != 2 || r != RESULT_OK || d == null || d.getData() == null) return; try { getContentResolver().takePersistableUriPermission(d.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION); prefs.set("tree", d.getData().toString()); } catch (SecurityException e) { note("That folder can't be used"); } if (page() != null) page().refill(); changed();
     }
     /** Lets the user change the words that are looked for. */
-    void askWords(String title, String artist, final Words w) {
-        LinearLayout v = new LinearLayout(this); v.setOrientation(LinearLayout.VERTICAL); int q = Math.round(16 * getResources().getDisplayMetrics().density); v.setPadding(q, q / 2, q, 0); final EditText[] e = new EditText[2]; String[] names = {"Album", "Artist"}, now = {title, artist};
-        for (int i = 0; i < 2; i++) { TextView t = new TextView(this); t.setText(names[i]); v.addView(t); e[i] = new EditText(this); e[i].setSingleLine(true); e[i].setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS); e[i].setText(now[i]); e[i].setSelection(e[i].length()); v.addView(e[i]); }
-        new AlertDialog.Builder(this).setTitle("Look for").setView(v).setPositiveButton("Search", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int i) { w.go(e[0].getText().toString().trim(), e[1].getText().toString().trim()); changed(); } }).setNegativeButton("Cancel", null).show();
+    void askWords(String title, String artist, Words w) {
+        asking = new Ask(this, "Look for a cover", "", "Change the words, then press OK. Up and down go from one box to the other.\nIf OK only finishes a word, press it again.", "Search", new String[]{"Album", "Artist"}, new String[]{title, artist}, new String[]{"Album", "Artist"}, w); asking.show();
     }
     interface Words { void go(String title, String artist); }
 

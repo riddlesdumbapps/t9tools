@@ -6,5 +6,10 @@
         <item name="android:colorAccent">#FFFF4FAE</item>
         <item name="android:statusBarColor">#00000000</item>
     </style>
+    <style name="Type" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:statusBarColor">#00000000</item>
+    </style>
     <color name="night">#FF080414</color>
 </resources>

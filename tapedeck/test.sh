@@ -13,5 +13,5 @@ O=""; for m in java.lang java.lang.reflect java.util java.io java.net java.text 
 t() { EGL_PLATFORM=surfaceless LP_NUM_THREADS=2 java $O -Drobolectric.offline=true -Drobolectric.dependency.dir="$P/out/sdk" -Drobolectric.usePreinstrumentedJars=false -cp "out/tcls:out/tres:$LIB$A" com.t9tools.tapedeck.Part "$1" 2>&1 | grep -v Picked; }
 if [ -n "$1" ]; then i=0; for x in "$@"; do i=$((i+1)); t "$x" > out/p$i.log & done; wait; i=0; for x in "$@"; do i=$((i+1)); cat out/p$i.log; done; exit; fi
 # everything, in four parts side by side
-t firstStart,library,empty,sound,menuPages,anotherTapeOpensOnce,quietWhenPaused,mixHifi > out/1.log & t browse,playing,covers,mixDaylight > out/2.log & t sidesTurnByThemselves,shells,hifi > out/3.log & t manyTapes,mixtapes,mixMidnight,daylight > out/4.log & wait
+t firstStart,library,empty,sound,typing,menuPages,anotherTapeOpensOnce,quietWhenPaused,mixHifi > out/1.log & t browse,playing,covers,mixDaylight > out/2.log & t sidesTurnByThemselves,shells,hifi > out/3.log & t manyTapes,mixtapes,mixMidnight,daylight > out/4.log & wait
 cat out/1.log out/2.log out/3.log out/4.log

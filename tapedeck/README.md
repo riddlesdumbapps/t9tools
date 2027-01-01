@@ -43,6 +43,10 @@ Font licences are in licenses/ (SIL Open Font License; Permanent Marker is Apach
 - Tape drawn 9% larger (Scene.OUT), song print as large as the side's song count allows (Art.size).
 - Now playing soft key instead of Songs on the shelf; 0 pauses, with the hint on screen.
 
+## 0.5.1 (on the X320, the box for a mixtape's name was white with white words and no instructions)
+- Ask is the page for typing, for mixtape names and cover searches. It sets every colour itself: never use the phone's own pop-ups (AlertDialog), the X320 draws them white whatever the theme says. All of it sits in the top half, clear of TT9. Test: typing (checks the contrast in all three looks).
+- TT9's OK first finishes the word that is being typed, and only the next one arrives here.
+
 ## 0.5.0
 - While a song plays: * puts it on Favourites or takes it off, # opens the list of mixtapes with the last used one chosen (so # then OK). Same keys work on the chosen song of a tape that is only out to look at, and in the song list. # used to be a second Flip key; Flip is on the right soft key only now.
 - Shelf: # swaps between albums and mixtapes; Back on the mixtapes goes to the albums. Left soft key there is the mixtape's own menu (change songs, rename, new, delete).
