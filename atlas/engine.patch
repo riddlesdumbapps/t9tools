@@ -1,0 +1,124 @@
+diff --git a/android/sdk/src/main/java/app/organicmaps/sdk/location/LocationHelper.java b/android/sdk/src/main/java/app/organicmaps/sdk/location/LocationHelper.java
+index 0d0dd31..614c45b 100644
+--- a/android/sdk/src/main/java/app/organicmaps/sdk/location/LocationHelper.java
++++ b/android/sdk/src/main/java/app/organicmaps/sdk/location/LocationHelper.java
+@@ -342,10 +342,31 @@ public class LocationHelper implements BaseLocationProvider.Listener
+     Logger.i(TAG);
+     mLocationProvider.stop();
+     mLocationProvider = new RouteSimulationProvider(mContext, this, points);
++    // T9Tools: the real position mustn't count as part of the drive (it may even be the destination).
++    mSavedLocation = null;
++    mMyPosition = null;
++    // Take the made-up positions only: a real one may still be on its way.
++    mCurrentProvider = LocationUtils.FUSED_PROVIDER;
++    mProviderLocationCounts.clear();
++    mProviderAccuracyMeans.clear();
+     mActive = true;
+     mLocationProvider.start(mInterval);
+   }
+ 
++  /** T9Tools: goes back from a practice drive to the phone's own GPS, and forgets the made-up position. */
++  public void stopNavigationSimulation()
++  {
++    mLocationProvider.stop();
++    mLocationProvider = new AndroidNativeProvider(mContext, this);
++    mSavedLocation = null;
++    mMyPosition = null;
++    mCurrentProvider = null;
++    mProviderLocationCounts.clear();
++    mProviderAccuracyMeans.clear();
++    mHandler.removeCallbacks(mLocationTimeoutRunnable);
++    mActive = false; // the app calls start() next, which brings back the compass and satellite list as well
++  }
++
+   @Override
+   @UiThread
+   public void onLocationDisabled()
+diff --git a/android/settings.gradle.kts b/android/settings.gradle.kts
+index 47c1f89..7f53bac 100644
+--- a/android/settings.gradle.kts
++++ b/android/settings.gradle.kts
+@@ -17,7 +17,5 @@ dependencyResolutionManagement {
+     }
+ }
+ rootProject.name = "CoMaps"
+-include(":app")
+ include(":sdk")
+-include(":jndcrash")
+-project(":jndcrash").projectDir = file("../3party/jndcrash")
++include(":atlas")
+diff --git a/libs/routing/routing_session.cpp b/libs/routing/routing_session.cpp
+index 6b31a0e..512b2a5 100644
+--- a/libs/routing/routing_session.cpp
++++ b/libs/routing/routing_session.cpp
+@@ -761,7 +761,9 @@ bool RoutingSession::EnableFollowMode()
+ {
+   CHECK_THREAD_CHECKER(m_threadChecker, ());
+   LOG(LINFO, ("Routing enables a following mode. SessionState: ", m_state));
+-  if (m_state == SessionState::RouteNotStarted || m_state == SessionState::OnRoute)
++  // Atlas: a practice drive follows a route that starts somewhere else, for which following was turned off.
++  if (m_state == SessionState::RouteNotStarted || m_state == SessionState::OnRoute ||
++      m_state == SessionState::RouteNoFollowing)
+   {
+     SetState(SessionState::OnRoute);
+     m_isFollowing = true;
+diff --git a/libs/search/processor.cpp b/libs/search/processor.cpp
+index 25587d8..11e02aa 100644
+--- a/libs/search/processor.cpp
++++ b/libs/search/processor.cpp
+@@ -290,10 +290,17 @@ void Processor::SetQuery(string const & query, bool categorialRequest /* = false
+   base::SortUnique(m_preferredTypes);
+ }
+ 
++// Atlas: "Nearby" on a map zoomed out past a region or so means near the user, not near the middle of the screen.
++bool Processor::IsNearPosition(bool viewportSearch) const
++{
++  double constexpr kWide = 3.0;  // degrees of longitude
++  return !viewportSearch && m_position && m_categorial && GetViewport().SizeX() > kWide;
++}
++
+ m2::PointD Processor::GetPivotPoint(bool viewportSearch) const
+ {
+   auto const & viewport = GetViewport();
+-  if (viewportSearch || !m_position || !viewport.IsPointInside(*m_position))
++  if (!IsNearPosition(viewportSearch) && (viewportSearch || !m_position || !viewport.IsPointInside(*m_position)))
+     return viewport.Center();
+ 
+   CHECK(m_position, ());
+@@ -304,7 +311,7 @@ m2::RectD Processor::GetPivotRect(bool viewportSearch) const
+ {
+   auto const & viewport = GetViewport();
+ 
+-  if (viewportSearch || !m_position || !viewport.IsPointInside(*m_position))
++  if (!IsNearPosition(viewportSearch) && (viewportSearch || !m_position || !viewport.IsPointInside(*m_position)))
+     return viewport;
+ 
+   CHECK(m_position, ());
+@@ -563,6 +570,7 @@ void Processor::Search(SearchParams params)
+   SetInputLocale(params.m_inputLocale);
+ 
+   SetQuery(params.m_query, params.m_categorialRequest);
++  m_categorial = params.m_categorialRequest;
+   SetViewport(viewport);
+ 
+   // Used to store the earliest available cancellation status:
+diff --git a/libs/search/processor.hpp b/libs/search/processor.hpp
+index 038b8e8..16b23ee 100644
+--- a/libs/search/processor.hpp
++++ b/libs/search/processor.hpp
+@@ -133,6 +133,7 @@ protected:
+   template <typename ToDo>
+   void ForEachCategoryTypeFuzzy(StringSliceBase const & slice, ToDo && toDo) const;
+ 
++  bool IsNearPosition(bool viewportSearch) const;
+   m2::PointD GetPivotPoint(bool viewportSearch) const;
+   m2::RectD GetPivotRect(bool viewportSearch) const;
+ 
+@@ -157,6 +158,7 @@ protected:
+ 
+   m2::RectD m_viewport;
+   std::optional<m2::PointD> m_position;
++  bool m_categorial = false;
+ 
+   bool m_lastUpdate = false;
+ 
