@@ -10,3 +10,4 @@ out/
 node_modules/
 local.properties
 nutrition-buddy/assets/*.pack
+__pycache__/
