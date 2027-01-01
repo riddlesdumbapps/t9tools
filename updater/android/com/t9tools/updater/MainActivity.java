@@ -56,6 +56,7 @@ public class MainActivity extends Activity implements Host {
 
     // ---- Updating
     @Override public String list() { return Phone.saved(this); }
+    @Override public String betas() { return Phone.betas(this); }
     @Override public long checked() { return Phone.checked(this); }
     @Override public int code(String p) { return Phone.code(this, p); }
     @Override public String version(String p) { android.content.pm.PackageInfo i = Phone.info(this, p); return i == null || i.versionName == null ? "" : i.versionName; }

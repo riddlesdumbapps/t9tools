@@ -28,6 +28,12 @@ final class Phone {
     private static File list(Context c) { return new File(c.getFilesDir(), "updates.txt"); }
     static String saved(Context c) { return read(list(c)); }
     static void saveList(Context c, String t) throws IOException { write(list(c), t); c.getSharedPreferences("state", 0).edit().putLong("checked", System.currentTimeMillis()).apply(); }
+    private static File betaList(Context c) { return new File(c.getFilesDir(), "betas.txt"); }
+    static String betas(Context c) { return read(betaList(c)); }
+    static void saveBetas(Context c, String t) throws IOException { if (t == null) betaList(c).delete(); else write(betaList(c), t); }
+    /** Every app on offer, with the betas if they were asked for. */
+    static Catalog all(Context c) { return Catalog.join(saved(c), wantsBetas(c) ? betas(c) : null); }
+    static boolean wantsBetas(Context c) { String s = read(settings(c)); return s != null && ("\n" + s).contains("\nbetas 1"); }
     static long checked(Context c) { return c.getSharedPreferences("state", 0).getLong("checked", 0); }
     static File settings(Context c) { return new File(c.getFilesDir(), "settings.txt"); }
     static String read(File f) { try (InputStream i = new android.util.AtomicFile(f).openRead()) { return Net.text(i, 1 << 20); } catch (IOException e) { return null; } }

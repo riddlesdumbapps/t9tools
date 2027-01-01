@@ -28,7 +28,7 @@ public final class Work extends Service {
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public int onStartCommand(Intent i, int f, int id) {
         foreground(); String[] p = i == null ? null : i.getStringArrayExtra(PKGS); if (live != null) return START_NOT_STICKY;
-        Catalog l = Catalog.parse(Phone.saved(this)); if (p == null || l == null) { stopSelf(); return START_NOT_STICKY; }
+        Catalog l = Phone.all(this); if (p == null || l == null) { stopSelf(); return START_NOT_STICKY; }
         final Job j = new Job(); final java.util.List<Catalog.Entry> es = new java.util.ArrayList<>();
         for (String x : p) { Catalog.Entry e = l.find(x); if (e == null) continue; Job.Item t = new Job.Item(x, e.name, e.size); t.fresh = Phone.code(this, x) == 0; j.items.add(t); es.add(e); }
         if (es.isEmpty()) { stopSelf(); return START_NOT_STICKY; }

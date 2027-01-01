@@ -23,7 +23,7 @@ The lettering is Archivo and, for the games, Jersey 10, both under the SIL Open 
 ## First install
 From a computer, like the other apps, and with the switch Android wants turned on at the same time:
 
-    adb install -r T9Tools-2.0.1.apk
+    adb install -r T9Tools-2.1.apk
     adb shell appops set com.t9tools.updater REQUEST_INSTALL_PACKAGES allow
 
 Without the second line the app opens Android's own screen for it. On a plain Android 14 that screen's switch can't be reached with the arrows, only with a Tab key. Apps put on with `adb install -r -i com.t9tools.updater <file>.apk` can be updated without a question from the start.
@@ -39,9 +39,16 @@ Or without the website: commit and push the app's source first, then
 
     python3 updater/publish.py send to-do-1.8 "To-Do 1.8" notes.md To-Do-1.8.apk
 
-This checks the files (right key, higher version code, a line about what's new) and sends them on a branch named `publish/to-do-1.8`. `.github/workflows/publish.yml` checks them again, makes the release, deletes the branch and updates the list. It's public at once. Files over 100 MB, such as the starter kit, don't fit through Git and still need the website. These releases are not marked as the latest one, because the games page links to that for Dumb Mining.
+This checks the files (right key, higher version code, a line about what's new) and sends them on a branch named `publish/to-do-1.8`. `.github/workflows/publish.yml` checks them again, makes the release, deletes the branch and updates the list. It's public at once. An APK over 90 MB is sent in parts and put together again there. Other big files, such as the starter kit, still need the website. These releases are not marked as the latest one, because the games page links to that for Dumb Mining.
 
-By hand: `python3 updater/make-updates.py`, then commit `updates.txt` and `updater/seen.json`.
+### Betas
+A pre-release is a beta. It goes into `betas.txt`, which T9Tools 2.1 and newer read once "Beta apps" is turned on in Settings; nobody else sees it there, but the release itself is public. Send one with `--beta`:
+
+    python3 updater/publish.py send --beta atlas-0.1.0 "Atlas 0.1.0 beta" notes.md Atlas-0.1.0.apk
+
+An ordinary release with the same version code or a higher one ends the beta.
+
+By hand: `python3 updater/make-updates.py`, then commit `updates.txt`, `betas.txt` and `updater/seen.json`.
 
 A new app of ours gets in by itself; give it a name and a few words in `APPS` in `make-updates.py`. An app by another maker needs a line in `Trust.java`, one in `OTHERS` and one under `queries` in the manifest, so also a new version of this app.
 

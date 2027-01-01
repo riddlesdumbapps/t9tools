@@ -24,7 +24,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME#publish/}"
-          gh release create "$tag" publish/*.apk --target "$(git rev-parse HEAD^)" --title "$(cat publish/title.txt)" --notes-file publish/notes.md --latest=false
+          gh release create "$tag" publish/*.apk --target "$(git rev-parse HEAD^)" --title "$(cat publish/title.txt)" --notes-file publish/notes.md --latest=false $(test -e publish/beta && echo --prerelease)
           git push origin --delete "$GITHUB_REF_NAME"
   # a release made by a workflow doesn't start other workflows, so the list is updated from here
   list:

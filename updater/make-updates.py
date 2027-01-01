@@ -2,6 +2,7 @@
 """Writes ../updates.txt, the list the T9Tools app reads, from what is published on GitHub.
 
 Our own apps: every .apk in the releases of the repositories below. The newest version code of each app wins.
+Pre-releases are betas: they go into ../betas.txt, which the app only reads for people who turned betas on.
 What's new comes from the release's text, from a line like "- To-Do 1.8: lists can have colours".
 Other makers' apps: the newest version tag on their own page that has the file.
 
@@ -10,7 +11,7 @@ What it has already looked at is kept in seen.json, so only new files are downlo
 """
 import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "updates.txt"); SEEN = os.path.join(HERE, "seen.json")
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "updates.txt"); BETAS = os.path.join(HERE, "..", "betas.txt"); SEEN = os.path.join(HERE, "seen.json")
 OURS = ["riddlesdumbapps/t9tools", "riddlesdumbapps/riddlesdumbapps"]
 # The order here is the order in the app. An app of ours that isn't here yet still gets in, at the end, under its own name.
 APPS = {
@@ -19,6 +20,7 @@ APPS = {
     "com.t9tools.pigeon": ("Pigeon", "Signal messages and calls with keys only"),
     "com.t9tools.sidekick": ("Sidekick", "Ask out loud, hear a short answer"),
     "com.t9tools.tapedeck": ("Tapedeck", "Music player with cassettes"),
+    "com.t9tools.atlas": ("Atlas", "Offline maps and directions"),
     "com.t9tools.todo": ("To-Do", "Lists with reminders"),
     "com.t9tools.nutrition": ("Nutrition Buddy", "Food log, barcodes, fasting and keto"),
     "com.t9tools.weighin": ("Weigh-In", "Daily weight, trend chart and goal"),
@@ -86,14 +88,18 @@ def news(body, name):
     return out
 
 def ours():
-    found = {}
+    """Our apps and our betas, as two lists."""
+    found, early = {}, {}
     for repo in OURS:
         for r in api("repos/%s/releases?per_page=100" % repo):
-            if r["draft"] or r["prerelease"]: continue
+            if r["draft"]: continue
             for a in r["assets"]:
                 if not a["name"].endswith(".apk") or a["state"] != "uploaded": continue
                 s = look(a["browser_download_url"], (a.get("digest") or "").replace("sha256:", "") or None); v = re.search(r"-v?(\d[\w.]*)\.apk$", a["name"]); v = v[1] if v else s["own"]
-                found.setdefault(s["pkg"], []).append((s["code"], r["published_at"][:10], v, a["browser_download_url"], r["body"], s))
+                (early if r["prerelease"] else found).setdefault(s["pkg"], []).append((s["code"], r["published_at"][:10], v, a["browser_download_url"], r["body"], s))
+    newest = {p: max(x[0] for x in vs) for p, vs in found.items()}; early = {p: vs + found.get(p, []) for p, vs in early.items() if max(x[0] for x in vs) > newest.get(p, 0)}      # a beta is over once a finished version has caught up
+    return list(entries(found)), list(entries(early))
+def entries(found):
     for pkg in [p for p in APPS if p in found] + sorted(p for p in found if p not in APPS):
         vs = sorted(found[pkg], key=lambda x: (x[0], x[1])); code, date, v, url, body, s = vs[-1]; name, about = APPS.get(pkg) or (re.sub(r"-v?\d.*", "", url.split("/")[-1]).replace("-", " "), "")
         yield dict(s, name=name, about=about, tip=TIPS.get(pkg, ""), version=v, url=url, date=date, new=news(body, name), was={c: w for c, _, w, *_ in vs if c < code})
@@ -125,13 +131,17 @@ def store():
 def main():
     global seen
     seen = json.load(open(SEEN)) if os.path.exists(SEEN) else {}
-    STORE = store(); L = ["t9tools 1", "# The newest version of every app, for the T9Tools app. Written by updater/make-updates.py; don't edit it by hand."]
-    for e in list(ours()) + list(others()):
+    STORE = store(); apps, betas = ours()
+    write(OUT, "The newest version of every app, for the T9Tools app.", apps + list(others()), STORE)
+    write(BETAS, "Betas, for people who turned them on in the T9Tools app.", betas, STORE); json.dump(seen, open(SEEN, "w"), indent=1, sort_keys=True)
+def write(out, what, apps, STORE):
+    L = ["t9tools 1", "# " + what + " Written by updater/make-updates.py; don't edit it by hand."]
+    for e in apps:
         L += ["", "app " + e["pkg"], "name " + e["name"], "version " + e["version"], "code %d" % e["code"], "sdk %d" % e["sdk"]] + (["abi " + e["abi"]] if e["abi"] else []) + ["size %d" % e["size"], "sha256 " + e["sha256"], "url " + e["url"]]
         for k in ("date", "about", "by", "tip"):
             if e.get(k): L.append(k + " " + e[k])
         L += STORE.get(e["pkg"], [])
         L += ["new " + n for n in e["new"]] + ["was %d %s" % w for w in sorted(e["was"].items())]
-    t = "\n".join(L + ["", "end", ""]); old = open(OUT).read() if os.path.exists(OUT) else ""
-    open(OUT, "w").write(t); json.dump(seen, open(SEEN, "w"), indent=1, sort_keys=True); print("updates.txt", "is the same" if t == old else "changed", "-", t.count("\napp "), "apps")
+    t = "\n".join(L + ["", "end", ""]); old = open(out).read() if os.path.exists(out) else ""
+    open(out, "w").write(t); print(os.path.basename(out), "is the same" if t == old else "changed", "-", t.count("\napp "), "apps")
 if __name__ == "__main__": main()

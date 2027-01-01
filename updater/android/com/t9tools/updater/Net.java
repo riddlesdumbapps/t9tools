@@ -8,7 +8,7 @@ import java.security.MessageDigest;
 
 /** Everything that goes online: the list, and the files it names. Nothing is ever sent. */
 final class Net {
-    static String LIST = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/updates.txt", PICTURES = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/updater/store/";
+    static String LIST = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/updates.txt", BETAS = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/betas.txt", PICTURES = "https://raw.githubusercontent.com/riddlesdumbapps/t9tools/main/updater/store/";
     /** Something went wrong, in words for the user. */
     static final class Trouble extends IOException { Trouble(String m) { super(m); } }
     interface Progress { void at(long got); boolean stop(); }
@@ -35,11 +35,15 @@ final class Net {
 
     /** Fetches the list and keeps it. Null when that worked, or what went wrong. */
     static String check(Context c) {
-        HttpURLConnection h = null;
         try {
-            h = open(LIST, 0); int r = h.getResponseCode(); if (r != 200) throw answer(r); String t; try (InputStream i = h.getInputStream()) { t = text(i, 1 << 20); }
-            if (Catalog.parse(t) == null) throw new Trouble("The answer wasn't the list. Does this Wi-Fi need you to sign in first?"); Phone.saveList(c, t); tidy(c, t); return null;
-        } catch (Trouble e) { return e.getMessage(); } catch (IOException e) { return offline(c); } finally { if (h != null) h.disconnect(); }
+            String t = list(LIST), b = null; if (Catalog.parse(t) == null) throw new Trouble(SIGN_IN);
+            if (Phone.wantsBetas(c)) { b = list(BETAS); if (!Catalog.whole(b)) throw new Trouble(SIGN_IN); }
+            Phone.saveBetas(c, b); Phone.saveList(c, t); tidy(c, t + b); return null;
+        } catch (Trouble e) { return e.getMessage(); } catch (IOException e) { return offline(c); }
+    }
+    private static final String SIGN_IN = "The answer wasn't the list. Does this Wi-Fi need you to sign in first?";
+    private static String list(String url) throws IOException {
+        HttpURLConnection h = open(url, 0); try { int r = h.getResponseCode(); if (r != 200) throw answer(r); try (InputStream i = h.getInputStream()) { return text(i, 1 << 20); } } finally { h.disconnect(); }
     }
     static String offline(Context c) {
         android.net.NetworkInfo n = ((android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();

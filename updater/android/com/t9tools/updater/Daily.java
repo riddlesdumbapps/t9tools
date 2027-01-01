@@ -22,8 +22,8 @@ public final class Daily extends JobService {
 
     /** One notification for everything that's new, and only when something is newer than last time. */
     static void tell(Context c) {
-        Catalog l = Catalog.parse(Phone.saved(c)); if (l == null) return; List<String> names = new ArrayList<>(); Set<String> now = new HashSet<>();
-        for (Catalog.Entry e : l.apps) { int v = Phone.code(c, e.pkg); if (v > 0 && v < e.code && Phone.fits(e) && Trust.signed(e.pkg, Phone.signer(c, e.pkg))) { names.add(e.name + " " + e.version); now.add(e.pkg + ":" + e.code); } }
+        Catalog l = Phone.all(c); if (l == null) return; List<String> names = new ArrayList<>(); Set<String> now = new HashSet<>();
+        for (Catalog.Entry e : l.apps) { int v = Phone.code(c, e.pkg); if (v > 0 && v < e.code && Phone.fits(e) && Trust.signed(e.pkg, Phone.signer(c, e.pkg))) { names.add(e.name + " " + e.called()); now.add(e.pkg + ":" + e.code); } }
         SharedPreferences s = c.getSharedPreferences("state", 0); Set<String> told = s.getStringSet("told", new HashSet<String>());
         if (names.isEmpty()) { Work.notices(c).cancel(NOTE); return; } if (told.containsAll(now) || MainActivity.live != null && MainActivity.live.front) return;
         s.edit().putStringSet("told", now).apply(); NotificationManager m = Work.notices(c); m.createNotificationChannel(new NotificationChannel(CHANNEL, "New versions", NotificationManager.IMPORTANCE_DEFAULT));

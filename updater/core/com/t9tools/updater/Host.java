@@ -7,6 +7,8 @@ interface Host {
     void save(String data);
     /** The list as it was last fetched, or null. */
     String list();
+    /** The list of betas as it was last fetched, or null. */
+    String betas();
     /** When that was, in milliseconds since 1970, or 0. */
     long checked();
     long now();

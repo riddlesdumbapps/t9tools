@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Every screen, driven by the D-pad, OK, Back and the soft keys. The look is the T9Tools website's: its yellow, its lettering, its drawn phone. */
 final class App {
-    static final String VERSION = "2.0.1";
+    static final String VERSION = "2.1";
     static final int UP = 10, DOWN = 11, LEFT = 12, RIGHT = 13, OK = 14, BACK = 15, STAR = 16, POUND = 17, SOFT = 20;      // SOFT + 0, 1, 2: left, middle, right
     static final int SHOP = 0, DETAIL = 1, SETTINGS = 2, PICK = 3, LIST = 4, PHOTO = 5;
     static final int SUN = 0xFFFFC91F, BLACK = 0xFF16140F, WHITE = 0xFFFFFFFF, BLUE = 0xFF1B62BE;
@@ -14,7 +14,7 @@ final class App {
     static final float BAR = 27, TOP = 32;
 
     final Host host; final SoftKeys soft = new SoftKeys();
-    int look, often, bar; boolean welcomed;
+    int look, often, bar; boolean welcomed, betas;
     /** When "Update" was pressed but Android's switch was still off: what to update once it's on. */
     String[] held = {}; long heldAt;
     /** Apps just installed that have something to set up, shown one after the other. */
@@ -34,13 +34,13 @@ final class App {
             int q = l.indexOf(' '); if (q < 0) continue; String k = l.substring(0, q), v = l.substring(q + 1);
             try {
                 if (k.equals("theme")) look = clamp(v, 2); else if (k.equals("often")) often = clamp(v, 3); else if (k.equals("bar")) bar = clamp(v, 2);
-                else if (k.equals("welcomed")) welcomed = true; else if (k.equals("held")) held = v.trim().isEmpty() ? new String[0] : v.trim().split(" "); else if (k.equals("tips")) { for (String p : v.trim().split(" ")) if (!p.isEmpty()) tips.add(p); } else if (k.equals("heldAt")) heldAt = Long.parseLong(v);
+                else if (k.equals("welcomed")) welcomed = true; else if (k.equals("betas")) betas = true; else if (k.equals("held")) held = v.trim().isEmpty() ? new String[0] : v.trim().split(" "); else if (k.equals("tips")) { for (String p : v.trim().split(" ")) if (!p.isEmpty()) tips.add(p); } else if (k.equals("heldAt")) heldAt = Long.parseLong(v);
             } catch (RuntimeException e) { /* keep the usual */ }
         }
     }
     private static int clamp(String v, int n) { return Math.max(0, Math.min(n - 1, Integer.parseInt(v.trim()))); }
     private void save() {
-        StringBuilder b = new StringBuilder("theme " + look + "\noften " + often + "\nbar " + bar + "\n"); if (welcomed) b.append("welcomed 1\n");
+        StringBuilder b = new StringBuilder("theme " + look + "\noften " + often + "\nbar " + bar + "\n"); if (welcomed) b.append("welcomed 1\n"); if (betas) b.append("betas 1\n");
         if (held.length > 0) { b.append("held"); for (String p : held) b.append(' ').append(p); b.append("\nheldAt " + heldAt + "\n"); }
         if (!tips.isEmpty()) { b.append("tips"); for (String p : tips) b.append(' ').append(p); b.append('\n'); }
         host.save(b.toString());
@@ -51,7 +51,7 @@ final class App {
     final List<Catalog.Entry> updates = new ArrayList<Catalog.Entry>(), fine = new ArrayList<Catalog.Entry>(), more = new ArrayList<Catalog.Entry>(), shop = new ArrayList<Catalog.Entry>();
     /** Compares the list with what's on the phone. */
     void refresh() {
-        Catalog.Entry at = onRow(); list = Catalog.parse(host.list()); sort(list, host, updates, fine, more); made = "";
+        Catalog.Entry at = onRow(); list = Catalog.join(host.list(), betas ? host.betas() : null); sort(list, host, updates, fine, more); made = "";
         shop.clear(); if (list != null) for (Catalog.Entry e : list.apps) if (!e.pkg.equals(host.self()) && (host.code(e.pkg) > 0 || host.fits(e))) shop.add(e);
         if (at != null && screen == LIST) { for (int i = 0; i < count(); i++) if (entry(i) != null && entry(i).pkg.equals(at.pkg)) row = i; }
         else if (at != null && screen == SHOP) for (int i = 0; i < shop.size(); i++) if (shop.get(i).pkg.equals(at.pkg)) row = i + 1;
@@ -64,8 +64,8 @@ final class App {
     }
     boolean working() { return job != null && !job.over(); }
 
-    /** Our own apps that aren't on the phone. The other makers' are only installed when somebody ticks them. */
-    private List<String> suite() { List<String> p = new ArrayList<String>(); for (Catalog.Entry e : more) if (e.by.isEmpty()) p.add(e.pkg); return p; }
+    /** Our own finished apps that aren't on the phone. Betas and the other makers' are only installed when somebody ticks them. */
+    private List<String> suite() { List<String> p = new ArrayList<String>(); for (Catalog.Entry e : more) if (e.by.isEmpty() && !e.beta) p.add(e.pkg); return p; }
     /** None of our apps are here yet, so the big button is for choosing them. */
     boolean bare() {
         if (!updates.isEmpty() || suite().isEmpty()) return false; for (Catalog.Entry e : fine) if (e.by.isEmpty() && !e.pkg.equals(host.self())) return false; return true;
@@ -102,10 +102,12 @@ final class App {
     }
     /** The list is still one from before there was a store, without pictures. */
     private boolean plain() { for (Catalog.Entry e : shop) if (!e.icon.isEmpty()) return false; return list != null; }
-    void check() { if (checking || working()) return; checking = true; trouble = ""; host.check(); host.redraw(); }
+    private boolean again;     // the betas were turned on while it was looking
+    void check() { if (checking || working()) return; checking = true; again = false; trouble = ""; host.check(); host.redraw(); }
     /** The list is in, or it couldn't be fetched and why says so. */
     void checkedNow(String why) {
         boolean top = screen == SHOP && row <= 1; checking = false; trouble = why == null ? "" : why; refresh(); if (top) { row = head() ? 0 : 1; scroll = 0; }
+        if (again) { check(); return; }
         if (why == null && !welcomed && often < 2) { welcomed = true; save(); host.askNotices(); }
     }
 
@@ -151,7 +153,7 @@ final class App {
     }
 
     // ---------------------------------------------------------------- questions
-    static final int A_NONE = 0, A_DATA = 1, A_ALLOW = 2, A_NOTICES = 3, A_STOP = 4, A_OPEN = 5;
+    static final int A_NONE = 0, A_DATA = 1, A_ALLOW = 2, A_NOTICES = 3, A_STOP = 4, A_OPEN = 5, A_BETA = 6;
     private String opens = "";
     static final class Dialog { String title, body; String[] buttons; int sel, act; float scroll, most; }
     Dialog dlg;
@@ -170,6 +172,7 @@ final class App {
             else if (d.act == A_NOTICES) host.openNotices();
             else if (d.act == A_STOP) host.stop();
             else if (d.act == A_OPEN) host.open(opens);
+            else if (d.act == A_BETA) { betas = true; save(); refresh(); if (checking) again = true; else check(); }
         }
     }
 
@@ -183,7 +186,7 @@ final class App {
     void key(int k) {
         if (dlg != null) dialogKey(k);
         else if (screen == PHOTO) { int n = onRow().pics.size(); if (k == LEFT || k == UP) pic = Math.max(0, pic - 1); else if (k == RIGHT || k == DOWN) pic = Math.min(n - 1, pic + 1); else if (k == BACK || k == OK || k == SOFT + 1) back(); }
-        else if (screen == SHOP && (k < 10 || k == STAR) && jump(k == STAR ? "*" : "" + k)) { /* there */ }
+        else if (screen == SHOP && (k < 10 || k == STAR || k == POUND) && jump(k == STAR ? "*" : k == POUND ? "#" : "" + k)) { /* there */ }
         else if (screen == PICK && (k == SOFT + 2 || k == POUND)) { if (!ticks.isEmpty()) want(ticks.toArray(new String[0])); }
         else if (k == SOFT + 1) press(OK);
         else if (k == SOFT || k == STAR) left();
@@ -225,14 +228,16 @@ final class App {
         if (k == DOWN) { if (row == 0 && pics) { row = 1; scroll = first; } else if (row < 2) { row = 2; scroll = Math.min(detailMost, Math.max(scroll + 60, heroEnd - 34)); } else scroll = Math.min(detailMost, scroll + 110); }
         if (k == UP) { if (row == 2) { if (scroll <= heroEnd - 34) { row = pics ? 1 : 0; scroll = pics ? first : 0; } else scroll = Math.max(heroEnd - 34, scroll - 110); } else { row = 0; scroll = 0; } }
     }
-    static final int S_OFTEN = 0, S_THEME = 1, S_BAR = 2, S_ALLOW = 3, S_ABOUT = 4;
-    private int[] settings() { return host.phoneBar() ? new int[]{0, 1, 2, 3, 4} : new int[]{0, 1, 3, 4}; }
+    static final int S_OFTEN = 0, S_THEME = 1, S_BAR = 2, S_BETA = 3, S_ALLOW = 4, S_ABOUT = 5;
+    private int[] settings() { return host.phoneBar() ? new int[]{0, 1, 2, 3, 4, 5} : new int[]{0, 1, 3, 4, 5}; }
     private static int step(int v, int k, int n) { return (v + (k == LEFT ? n - 1 : 1)) % n; }
     private void settingsKey(int k) {
         int[] w = settings(); if (k == UP) row = Math.max(0, row - 1); else if (k == DOWN) row = Math.min(w.length - 1, row + 1);
         if (k != OK && k != LEFT && k != RIGHT) return; int i = w[Math.min(row, w.length - 1)];
         if (i == S_OFTEN) { often = step(often, k, 3); save(); host.schedule(); if (often < 2) host.askNotices(); } else if (i == S_THEME) { look = 1 - look; save(); }
-        else if (i == S_BAR) { bar = 1 - bar; save(); } else if (k == OK && i == S_ALLOW) host.openMayInstall();
+        else if (i == S_BAR) { bar = 1 - bar; save(); }
+        else if (i == S_BETA) { if (betas) { betas = false; save(); refresh(); } else ask(A_BETA, "Try unfinished apps?", "Betas come out early, so you can help find what's wrong. They may stop working, or lose what you saved in them. T9Tools marks every one.", "Not now", "Turn on"); }
+        else if (k == OK && i == S_ALLOW) host.openMayInstall();
         else if (k == OK) ask(A_NONE, "T9Tools " + VERSION, "The app store for the T9Tools apps, made for the Sonim XP3+ 5G. It keeps them up to date too, straight from github.com/riddlesdumbapps.\n\nEvery app is checked before it's installed. Nothing about you or your phone is collected.\n\nPart of T9Tools by riddlesdumbapps.", "OK");
     }
     void tap(float x, float y) {
@@ -321,8 +326,8 @@ final class App {
             phone(e, e.pics.isEmpty() ? null : e.pics.get(0)[0], (W - LW) / 2, y + 10, LW); float py = y + 10 + LW * LID + 8, ph = h - 10 - LW * LID - 8 - 6; if (on) g.round(8, py, W - 16, ph, 10, SEL);
             int ink = on ? WHITE : INK, sub = on ? WHITE : SOFTER; icon(e, 17, py + 8, 32); float x = 58, w = W - x - 17; if (!e.key.isEmpty()) { float kx = W - 17 - 19; g.round(kx, py + 6, 19, 19, 5, on ? WHITE : INK); g.text(e.key, kx + 9.5f, py + (e.key.equals("*") ? 24 : 20.5f), e.key.equals("*") ? 20 : 14, B, on ? SEL : PAGE, Gfx.CENTER); w -= 25; }
             float z = 17; while (g.measure(e.name, z, WIDE) > w && z > 12) z -= .5f; g.text(fit(e.name, w, z, WIDE), x, py + 21.5f, z, WIDE, ink, Gfx.LEFT);
-            String s = state(e); float tw = W - x - 17; if (s.isEmpty()) g.text(fit(e.by.isEmpty() ? e.tag : e.tag + " by " + e.by, tw, 12.5f, T), x, py + 37.5f, 12.5f, T, sub, Gfx.LEFT);
-            else { boolean up = s.equals("Update"); float sw = g.measure(s, 11.5f, B) + 12; String tag = fit(e.tag, tw - sw - 6, 12.5f, T); g.text(tag, x, py + 37.5f, 12.5f, T, sub, Gfx.LEFT); float cx = x + (tag.isEmpty() ? 0 : g.measure(tag, 12.5f, T) + 7); g.round(cx, py + 27, sw, 14, 7, up ? SUN : on ? WHITE : BAND); g.text(s, cx + sw / 2, py + 38, 11.5f, B, up ? BLACK : on ? SEL : SOFTER, Gfx.CENTER); }
+            String s = state(e); boolean up = s.equals("Update"); if (e.beta) s = s.isEmpty() ? "Beta" : "Beta \u00b7 " + s; float tw = W - x - 17; if (s.isEmpty()) g.text(fit(e.by.isEmpty() ? e.tag : e.tag + " by " + e.by, tw, 12.5f, T), x, py + 37.5f, 12.5f, T, sub, Gfx.LEFT);
+            else { float sw = g.measure(s, 11.5f, B) + 12; String tag = fit(e.tag, tw - sw - 6, 12.5f, T); g.text(tag, x, py + 37.5f, 12.5f, T, sub, Gfx.LEFT); float cx = x + (tag.isEmpty() ? 0 : g.measure(tag, 12.5f, T) + 7); g.round(cx, py + 27, sw, 14, 7, up ? SUN : on ? WHITE : BAND); g.text(s, cx + sw / 2, py + 38, 11.5f, B, up ? BLACK : on ? SEL : SOFTER, Gfx.CENTER); }
             List<String> ls = wrap(g, line(e), W - 36, 13.5f, T); for (int j = 0; j < Math.min(3, ls.size()); j++) g.text(j == 2 && ls.size() > 3 ? fit(ls.get(2) + " " + ls.get(3), W - 36, 13.5f, T) : ls.get(j), 18, py + 56 + j * 17, 13.5f, T, ink, Gfx.LEFT); taps.add(new float[]{0, y, W, h, i});
         }
         scrollbar(TOP, view, t[n + 1]); g.unclip(); title("T9Tools", checking ? "Checking..." : n == 0 ? null : n + " apps");
@@ -343,7 +348,7 @@ final class App {
         if (checking && list == null) return new String[]{"Getting the apps", "One moment...", ""};
         if (!updates.isEmpty()) {
             StringBuilder b = new StringBuilder(); String[] p = new String[updates.size()]; for (int i = 0; i < p.length; i++) { p[i] = updates.get(i).pkg; b.append(i == 0 ? "" : i == p.length - 1 ? " and " : ", ").append(updates.get(i).name); }
-            return new String[]{p.length == 1 ? updates.get(0).name + " has an update" : p.length + " updates are ready", p.length == 1 ? "Version " + updates.get(0).version + (updates.get(0).news.isEmpty() ? "" : ": " + updates.get(0).news.get(0)) : b.toString(), (p.length == 1 ? "Update" : "Update all") + " \u00b7 " + Catalog.size(bytes(p))};
+            return new String[]{p.length == 1 ? updates.get(0).name + " has an update" : p.length + " updates are ready", p.length == 1 ? "Version " + updates.get(0).called() + (updates.get(0).news.isEmpty() ? "" : ": " + updates.get(0).news.get(0)) : b.toString(), (p.length == 1 ? "Update" : "Update all") + " \u00b7 " + Catalog.size(bytes(p))};
         }
         if (!trouble.isEmpty()) return new String[]{"Couldn't check", trouble, "Try again"};
         if (list == null) return new String[]{"Find your apps", "Press OK to get the list", "Get the list"};
@@ -380,8 +385,8 @@ final class App {
         line(y, RH, on); icon(e, 10, y + 6, 30); float x = 49, w = W - x - 10; int c = host.code(e.pkg); Job.Item j = job == null ? null : job.find(e.pkg); String s; int sc = on ? WHITE : SOFTER;
         if (j != null && j.state != Job.STOPPED) {
             switch (j.state) { case Job.WAITING: s = "Waiting its turn"; break; case Job.LOADING: s = "Downloading " + percent(j) + "%"; break; case Job.INSTALLING: s = "Installing..."; break; case Job.ASKING: s = "Waiting for your OK"; break; case Job.DONE: s = e.label(c, host.version(e.pkg)) + " \u00b7 just now"; if (!on) sc = GREEN; break; default: s = "Didn't work. OK for details"; if (!on) sc = RED; }
-        } else if (c == 0) s = e.about.isEmpty() ? Catalog.size(e.size) : e.about;
-        else if (updates.contains(e)) { s = e.label(c, host.version(e.pkg)) + " to " + e.version; if (!on) sc = SEL; }
+        } else if (c == 0) s = (e.beta ? "Beta \u00b7 " : "") + (e.about.isEmpty() ? Catalog.size(e.size) : e.about);
+        else if (updates.contains(e)) { s = e.label(c, host.version(e.pkg)) + " to " + e.called(); if (!on) sc = SEL; }
         else s = e.label(c, host.version(e.pkg)) + (host.ours(e.pkg) ? "" : " \u00b7 not our copy");
         g.text(fit(e.name, w, 15.5f, B), x, y + 18.5f, 15.5f, B, on ? WHITE : INK, Gfx.LEFT); g.text(fit(s, w, 12.5f, T), x, y + 34, 12.5f, T, sc, Gfx.LEFT);
     }
@@ -404,7 +409,7 @@ final class App {
         for (int i = 1; i < n; i++) {
             y = TOP - at + t[i]; if (y > H || y + t[i + 1] - t[i] < TOP) continue; if (head[i] != null) { g.text(head[i], 10, y + 17, 13, WIDE, INK, Gfx.LEFT); y += HEAD; }
             Catalog.Entry e = more.get(i - 1); on = i == row; line(y, RH, on); box(10, y + 12, 18, ticks.contains(e.pkg), on); icon(e, 36, y + 8, 26); float x = 70, w = W - x - 10; String mb = Catalog.size(e.size); float mw = g.measure(mb, 12, T);
-            g.text(fit(e.name, w - mw - 6, 15.5f, B), x, y + 18.5f, 15.5f, B, on ? WHITE : INK, Gfx.LEFT); g.text(mb, W - 10, y + 18, 12, T, on ? WHITE : SOFTER, Gfx.RIGHT); g.text(fit(e.tag.isEmpty() ? e.about : e.tag, w, 12.5f, T), x, y + 34, 12.5f, T, on ? WHITE : SOFTER, Gfx.LEFT); taps.add(new float[]{0, y, W, RH, i});
+            g.text(fit(e.name, w - mw - 6, 15.5f, B), x, y + 18.5f, 15.5f, B, on ? WHITE : INK, Gfx.LEFT); g.text(mb, W - 10, y + 18, 12, T, on ? WHITE : SOFTER, Gfx.RIGHT); g.text(fit((e.beta ? "Beta \u00b7 " : "") + (e.tag.isEmpty() ? e.about : e.tag), w, 12.5f, T), x, y + 34, 12.5f, T, on ? WHITE : SOFTER, Gfx.LEFT); taps.add(new float[]{0, y, W, RH, i});
         }
         scrollbar(TOP, view, t[n]); g.unclip(); title("Choose your apps", ticks.isEmpty() ? null : ticks.size() + " ticked");
     }
@@ -418,13 +423,14 @@ final class App {
     private void write(Catalog.Entry e, Job.Item j) {
         String id = e.pkg + e.code + (j == null ? "" : j.state + j.why) + host.code(e.pkg); if (id.equals(made)) return; made = id; words.clear(); int c = host.code(e.pkg); gap(14, false);
         if (j != null && j.state == Job.FAILED) { part("Last try", false); say(j.why, 14, T, false, false); gap(14, false); }
-        if (!e.news.isEmpty() && c > 0) { part("New in " + e.version, false); for (String q : e.news) say("\u2022 " + q, 14, T, false, false); gap(14, false); }
+        if (e.beta) { part("This is a beta", false); say("It isn't finished. It may stop working, or lose what you saved in it.", 14, T, false, false); gap(14, false); }
+        if (!e.news.isEmpty() && c > 0) { part("New in " + e.called(), false); for (String q : e.news) say("\u2022 " + q, 14, T, false, false); gap(14, false); }
         say(e.intro.isEmpty() ? e.about : e.intro, 14.5f, T, false, false); gap(14, false);
         for (String[] f : e.feats) { part(f[0], false); say(f[1], 14, T, false, false); gap(13, false); }
         gap(4, false); gap(14, true); say("Good to know", 19, WIDE, true, false); gap(6, true);
         if (!e.tip.isEmpty()) { say("\u2022 " + e.tip, 14, T, true, false); gap(5, true); } for (String q : e.notes) { say("\u2022 " + q, 14, T, true, false); gap(5, true); }
         if (!e.by.isEmpty()) { say("\u2022 Made by " + e.by + ", not by T9Tools. It comes straight from their own page on GitHub.", 14, T, true, false); gap(5, true); }
-        gap(5, true); say("Version " + e.version + " \u00b7 " + Catalog.size(e.size), 12.5f, T, true, true); if (!e.date.isEmpty()) say("Released " + date(e.date), 12.5f, T, true, true); gap(14, true);
+        gap(5, true); say("Version " + e.called() + " \u00b7 " + Catalog.size(e.size), 12.5f, T, true, true); if (!e.date.isEmpty()) say("Released " + date(e.date), 12.5f, T, true, true); gap(14, true);
     }
     private float SW = 92;
     private void drawDetail() {
@@ -434,10 +440,10 @@ final class App {
         if (row == 1) scroll = Math.min(strip, detailMost); limit(view, total); float y = TOP - at; g.clip(0, TOP, W, view); g.fade(0, y, W, heroEnd, e.colors[0], e.colors[1]);
         icon(e, 12, y + 10, 46); g.text(e.name, 67, y + (e.game ? 33 : 31), nz, nf, fg, Gfx.LEFT); g.text(fit(e.by.isEmpty() ? e.tag : e.tag + " by " + e.by, W - 79, 13, T), 67, y + 50, 13, T, e.game ? WHITE == fg ? fg : e.colors[0] == 0xFF0A0C1C ? WHITE : fg : fg, Gfx.LEFT); int body = e.colors[0] == 0xFF0A0C1C ? WHITE : fg;
         for (int i = 0; i < ls.size(); i++) g.text(ls.get(i), 12, y + 76 + i * 18, 14.5f, T, body, Gfx.LEFT);
-        String b = busy ? j.state == Job.LOADING ? "Downloading " + percent(j) + "%" : j.state == Job.ASKING ? "Android has a question" : j.state == Job.WAITING ? "Waiting its turn" : "Installing..." : up ? "Update to " + e.version : c == 0 ? "Install" : canOpen() ? "Open" : "Up to date"; boolean on = row != 1; by += y;
+        String b = busy ? j.state == Job.LOADING ? "Downloading " + percent(j) + "%" : j.state == Job.ASKING ? "Android has a question" : j.state == Job.WAITING ? "Waiting its turn" : "Installing..." : up ? "Update to " + e.called() : c == 0 ? e.beta ? "Install the beta" : "Install" : canOpen() ? "Open" : "Up to date"; boolean on = row != 1; by += y;
         if (busy) { float p = j.state >= Job.INSTALLING ? 1 : percent(j) / 100f; g.outline(12, by, W - 24, 34, 10, 2, fg); g.unclip(); g.clip(12, Math.max(by, TOP), (W - 24) * p, Math.max(0, Math.min(34, H - by))); g.round(12, by, W - 24, 34, 10, fg); g.text(b, W / 2, by + 22.5f, 15, B, e.colors[3], Gfx.CENTER); g.unclip(); if (p < 1) { float cut = 12 + (W - 24) * p; g.clip(cut, TOP, W - cut, view); g.text(b, W / 2, by + 22.5f, 15, B, fg, Gfx.CENTER); g.unclip(); } g.clip(0, TOP, W, view); }
         else if (on) { g.round(12, by, W - 24, 34, 10, fg); g.text(b, W / 2, by + 22.5f, 15, B, e.colors[3], Gfx.CENTER); } else { g.outline(13, by + 1, W - 26, 32, 9, 2, fg); g.text(b, W / 2, by + 22.5f, 15, B, fg, Gfx.CENTER); } taps.add(new float[]{12, by, W - 24, 34, 0});
-        String m = c > 0 && !host.ours(e.pkg) ? "Not our copy, so it can't be updated here" : up ? "You have " + e.label(c, host.version(e.pkg)) + " \u00b7 " + Catalog.size(e.size) : c == 0 ? "Version " + e.version + " \u00b7 " + Catalog.size(e.size) + " \u00b7 free" : c > e.code ? "Newer than the one on GitHub" : "Version " + e.label(c, host.version(e.pkg)) + " \u00b7 up to date"; g.text(fit(m, W - 24, 12.5f, T), W / 2, by + 49, 12.5f, T, body, Gfx.CENTER);
+        String m = c > 0 && !host.ours(e.pkg) ? "Not our copy, so it can't be updated here" : up ? "You have " + e.label(c, host.version(e.pkg)) + " \u00b7 " + Catalog.size(e.size) : c == 0 ? "Version " + e.called() + " \u00b7 " + Catalog.size(e.size) + " \u00b7 free" : c > e.code ? "Newer than the one on GitHub" : "Version " + e.label(c, host.version(e.pkg)) + " \u00b7 up to date"; g.text(fit(m, W - 24, 12.5f, T), W / 2, by + 49, 12.5f, T, body, Gfx.CENTER);
         if (pics) {
             float step = SW + 14, n = e.pics.size(), all = n * step - 14 + 24, side = Math.max(0, Math.min(all - W, pic * step + 12 + SW / 2 - W / 2)); sideAt = glide(sideAt, side); sy += y + 6;
             for (int i = 0; i < n; i++) { float x = 12 + i * step - sideAt; if (x > W + step || x < -2 * step) continue; phone(e, e.pics.get(i)[0], x, sy, SW); if (row == 1 && i == pic) g.outline(x - 4, sy - 4, SW + 8, SW * LID + 8, 16, 2.5f, e.colors[0] == 0xFF0A0C1C ? SUN : fg); taps.add(new float[]{x, sy, SW, SW * LID, 100 + i}); }
@@ -460,11 +466,11 @@ final class App {
         taps.add(new float[]{0, 0, W, full, BACK}); taps.add(new float[]{0, 0, W / 3, full, LEFT}); taps.add(new float[]{W * 2 / 3, 0, W / 3, full, RIGHT});
     }
 
-    private static final String[] SET = {"Look for updates", "Theme", "Soft key labels", "Allow installing", "About"};
+    private static final String[] SET = {"Look for updates", "Theme", "Soft key labels", "Beta apps", "Allow installing", "About"};
     private void drawSettings() {
         int[] w = settings(); row = Math.min(row, w.length - 1); float rh = 38, view = H - TOP; follow(row * rh, rh, view, w.length * rh); g.clip(0, TOP, W, view);
         for (int i = 0; i < w.length; i++) {
-            boolean on = i == row; float y = TOP + i * rh - at, b = y + 24; line(y, rh, on); int k = w[i]; String v = k == S_OFTEN ? OFTEN[often] : k == S_THEME ? LOOKS[look] : k == S_BAR ? bar == 1 ? "Phone's" : "App's" : k == S_ALLOW ? host.mayInstall() ? "On" : "Off" : VERSION;
+            boolean on = i == row; float y = TOP + i * rh - at, b = y + 24; line(y, rh, on); int k = w[i]; String v = k == S_OFTEN ? OFTEN[often] : k == S_THEME ? LOOKS[look] : k == S_BAR ? bar == 1 ? "Phone's" : "App's" : k == S_BETA ? betas ? "On" : "Off" : k == S_ALLOW ? host.mayInstall() ? "On" : "Off" : VERSION;
             if (on && k < S_ALLOW) v = "\u2039 " + v + " \u203a"; float z = 15; while (g.measure(SET[k], z, B) + g.measure(v, 13, T) + 8 > W - 20) z -= .5f; g.text(SET[k], 10, b, z, B, on ? WHITE : INK, Gfx.LEFT); g.text(v, W - 10, b, 13, T, on ? WHITE : SOFTER, Gfx.RIGHT); taps.add(new float[]{0, y, W, rh, i});
         }
         scrollbar(TOP, view, w.length * rh); g.unclip(); title("Settings", null);

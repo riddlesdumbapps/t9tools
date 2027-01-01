@@ -3,7 +3,7 @@
 name: Update list
 on:
   release:
-    types: [released, edited, deleted]
+    types: [released, prereleased, edited, deleted]
   schedule:
     - cron: "17 9 * * *"
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: |
-          git add updates.txt updater/seen.json
+          git add updates.txt betas.txt updater/seen.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

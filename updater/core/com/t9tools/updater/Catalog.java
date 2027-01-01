@@ -14,11 +14,15 @@ final class Catalog {
         /** Pictures as {file, caption}, and what it can do as {title, words}. */
         final List<String[]> pics = new ArrayList<String[]>(), feats = new ArrayList<String[]>(); final List<String> notes = new ArrayList<String>();
         int code, sdk; long size;
+        /** Out early, for people who asked for that. */
+        boolean beta;
+        /** Its newest version, in words. */
+        String called() { return version + (beta && !version.contains("beta") ? " beta" : ""); }
         final List<String> news = new ArrayList<String>();
         /** What a version code is called, for apps such as Pigeon whose own version name says something else. */
         final Map<Integer, String> names = new HashMap<Integer, String>();
         /** What the version on the phone is called. */
-        String label(int code, String own) { String n = code == this.code ? version : names.get(code); return n != null ? n : own; }
+        String label(int code, String own) { String n = code == this.code ? called() : names.get(code); return n != null ? n : own; }
     }
     /** A picture's name has a piece of its checksum in it, so a new picture is a new name and an old one can be kept for good. */
     static final String FILE = "[a-z0-9-]{1,60}-[0-9a-f]{8}\\.webp";
@@ -56,6 +60,14 @@ final class Catalog {
     private static boolean sound(Entry e) {
         return e.pkg.matches("[a-zA-Z][\\w.]{2,100}") && !e.name.isEmpty() && !e.version.isEmpty() && e.code > 0 && e.size > 0 && e.size < 400L << 20 && e.sha.matches("[0-9a-f]{64}") && Trust.from(e.pkg, e.url);
     }
+    /** The list with the betas in it, from betas.txt, a list of the same kind. A beta only counts while it's newer than the finished version. New apps come first: whoever wants betas is looking for them. */
+    static Catalog join(String list, String betas) {
+        Catalog c = parse(list), b = parse(betas); if (c == null || b == null) return c; int first = 0;
+        for (Entry e : b.apps) { e.beta = true; Entry old = c.find(e.pkg); if (old == null) c.apps.add(first++, e); else if (old.code < e.code) c.apps.set(c.apps.indexOf(old), e); }
+        return c;
+    }
+    /** A whole list, even when there is nothing in it. */
+    static boolean whole(String raw) { return raw != null && raw.startsWith("t9tools 1") && raw.trim().endsWith("\nend"); }
     Entry find(String pkg) { for (Entry e : apps) if (e.pkg.equals(pkg)) return e; return null; }
 
     static String size(long b) { return b < 100 << 10 ? "under 0.1 MB" : b < 10 << 20 ? String.format(Locale.US, "%.1f MB", b / 1048576.0) : Math.round(b / 1048576.0) + " MB"; }
