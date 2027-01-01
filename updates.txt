@@ -122,12 +122,12 @@ note The pictures show made-up sample data.
 
 app com.t9tools.tapedeck
 name Tapedeck
-version 0.5.0
-code 6
+version 0.5.1
+code 7
 sdk 26
-size 472764
-sha256 8cff83ceef85e1b00e2ac6f33afcf0cd7c96e430880cac1d05262ddbcf51d1c9
-url https://github.com/riddlesdumbapps/t9tools/releases/download/tapedeck-0.5.0/Tapedeck-0.5.0.apk
+size 476860
+sha256 d941fe50f046900d76bd786e52ed3be992fa13a04497e6bd582427ff43a082aa
+url https://github.com/riddlesdumbapps/t9tools/releases/download/tapedeck-0.5.1/Tapedeck-0.5.1.apk
 date 2027-01-01
 about Music player with cassettes
 key 4
@@ -152,12 +152,12 @@ feat Three looks | Midnight is neon, Hi-Fi is wood and needles, Daylight is brig
 note Tapedeck plays files you already have. Put them on the SD card in a folder called music, with one folder inside it for each album.
 note The albums in these pictures are made up.
 note The pictures show made-up sample data.
-new Make your own mixtapes
-new Press pound while a song plays to put it on a mixtape
-new Press star to add a song to your Favourites, and again to take it off
-new Pound on the main screen switches between your albums and your mixtapes
-new Flip a tape with the right softkey; pound no longer does that
+new Naming a mixtape works properly
+new The page for typing a name is now easy to read, in all three looks
+new It tells you what to press
+new The page for changing the words of a cover search is fixed the same way
 was 5 0.4.1
+was 6 0.5.0
 
 app com.t9tools.todo
 name To-Do
