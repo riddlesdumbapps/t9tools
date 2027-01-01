@@ -1,6 +1,6 @@
 # T9Tools
 
-The app store for the T9Tools apps: pictures, descriptions, installing and updating, all on the phone itself. It looks like the website, riddlesdumbapps.github.io. Made for the Sonim XP3+ 5G (X320) and its keys: D-pad, OK, Back and the three soft keys. It can also install the T9Tools apps that aren't on the phone yet, and two apps by other makers that work well on it: the [TT9 keyboard](https://github.com/sspanak/tt9) and [Parakeetype](https://github.com/theScrabi/Parakeetype), straight from their own pages.
+The app store for the T9Tools apps: pictures, descriptions, installing and updating, all on the phone itself. It looks like the website, t9tools.github.io. Made for the Sonim XP3+ 5G (X320) and its keys: D-pad, OK, Back and the three soft keys. It can also install the T9Tools apps that aren't on the phone yet, and two apps by other makers that work well on it: the [TT9 keyboard](https://github.com/sspanak/tt9) and [Parakeetype](https://github.com/theScrabi/Parakeetype), straight from their own pages.
 
 ## How it works
 1. `updates.txt`, at the top of this repository, lists the newest version of every app. The app fetches it when it's opened and once a day (or week, or never).
