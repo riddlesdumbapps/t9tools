@@ -1,5 +1,4 @@
 app ca.riddlesdumbapps.dumbbricks
-key 0
 tag Game
 colors #0a0c1c #0a0c1c #ffe03a #0a0c1c
 game

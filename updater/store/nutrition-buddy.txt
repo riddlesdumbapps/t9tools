@@ -1,5 +1,4 @@
 app com.t9tools.nutrition
-key 6
 tag Food log
 colors #0b7a2a #0b7a2a #ffffff #0b7a2a
 icon icon-nutrition-buddy-b05efa21.webp

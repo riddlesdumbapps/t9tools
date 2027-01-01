@@ -122,7 +122,7 @@ def store():
         ls = [l.rstrip() for l in open(f, encoding="utf-8") if l.strip() and not l.startswith("#")]; out[ls[0].split(" ", 1)[1]] = ls[1:]
         for l in ls:
             k, _, v = l.partition(" ")
-            if k not in "app key tag colors game icon line intro pic feat note".split(): raise SystemExit("%s: what is '%s'?" % (f, k))
+            if k not in "app tag colors game icon line intro pic feat note".split(): raise SystemExit("%s: what is '%s'?" % (f, k))
             if k in ("icon", "pic"):
                 n = v.split(" ")[0]; b = open(os.path.join(HERE, "store", n), "rb").read()
                 if not re.fullmatch(r"[a-z0-9-]{1,60}-[0-9a-f]{8}\.webp", n) or hashlib.sha256(b).hexdigest()[:8] != n[-13:-5]: raise SystemExit("%s should have its checksum in its name: run store/name.py" % n)

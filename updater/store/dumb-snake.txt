@@ -1,5 +1,4 @@
 app ca.riddlesdumbapps.dumbsnake
-key *
 tag Game
 colors #0a0c1c #0a0c1c #3dff6e #0a0c1c
 game

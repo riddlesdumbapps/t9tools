@@ -1,5 +1,4 @@
 app com.t9tools.pocketbook
-key 8
 tag Money
 colors #8fd694 #8fd694 #0d2a12 #8fd694
 icon icon-pocketbook-7dbd7afb.webp

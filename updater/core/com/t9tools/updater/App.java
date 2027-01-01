@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Every screen, driven by the D-pad, OK, Back and the soft keys. The look is the T9Tools website's: its yellow, its lettering, its drawn phone. */
 final class App {
-    static final String VERSION = "2.1";
+    static final String VERSION = "2.1.1";
     static final int UP = 10, DOWN = 11, LEFT = 12, RIGHT = 13, OK = 14, BACK = 15, STAR = 16, POUND = 17, SOFT = 20;      // SOFT + 0, 1, 2: left, middle, right
     static final int SHOP = 0, DETAIL = 1, SETTINGS = 2, PICK = 3, LIST = 4, PHOTO = 5;
     static final int SUN = 0xFFFFC91F, BLACK = 0xFF16140F, WHITE = 0xFFFFFFFF, BLUE = 0xFF1B62BE;
@@ -186,7 +186,6 @@ final class App {
     void key(int k) {
         if (dlg != null) dialogKey(k);
         else if (screen == PHOTO) { int n = onRow().pics.size(); if (k == LEFT || k == UP) pic = Math.max(0, pic - 1); else if (k == RIGHT || k == DOWN) pic = Math.min(n - 1, pic + 1); else if (k == BACK || k == OK || k == SOFT + 1) back(); }
-        else if (screen == SHOP && (k < 10 || k == STAR || k == POUND) && jump(k == STAR ? "*" : k == POUND ? "#" : "" + k)) { /* there */ }
         else if (screen == PICK && (k == SOFT + 2 || k == POUND)) { if (!ticks.isEmpty()) want(ticks.toArray(new String[0])); }
         else if (k == SOFT + 1) press(OK);
         else if (k == SOFT || k == STAR) left();
@@ -195,8 +194,6 @@ final class App {
         else press(k);
         host.redraw();
     }
-    /** Every app of ours has its own key, the same one as on the website. */
-    private boolean jump(String key) { for (int i = 0; i < shop.size(); i++) if (shop.get(i).key.equals(key)) { row = i + 1; return true; } return false; }
     private void left() {
         if (screen == SHOP) { go(LIST); return; } if (working()) { stop(); return; }
         if (screen == PICK) { if (ticks.size() == more.size()) ticks.clear(); else for (Catalog.Entry e : more) ticks.add(e.pkg); } else if (screen == LIST) check(); else if (screen == DETAIL && canOpen()) host.open(shown);
@@ -324,7 +321,7 @@ final class App {
         for (int i = 1; i <= n; i++) {
             float y = TOP + t[i] - at, h = t[i + 1] - t[i]; if (y > H + h || y + h < TOP - h) continue; Catalog.Entry e = shop.get(i - 1); boolean on = i == row;
             phone(e, e.pics.isEmpty() ? null : e.pics.get(0)[0], (W - LW) / 2, y + 10, LW); float py = y + 10 + LW * LID + 8, ph = h - 10 - LW * LID - 8 - 6; if (on) g.round(8, py, W - 16, ph, 10, SEL);
-            int ink = on ? WHITE : INK, sub = on ? WHITE : SOFTER; icon(e, 17, py + 8, 32); float x = 58, w = W - x - 17; if (!e.key.isEmpty()) { float kx = W - 17 - 19; g.round(kx, py + 6, 19, 19, 5, on ? WHITE : INK); g.text(e.key, kx + 9.5f, py + (e.key.equals("*") ? 24 : 20.5f), e.key.equals("*") ? 20 : 14, B, on ? SEL : PAGE, Gfx.CENTER); w -= 25; }
+            int ink = on ? WHITE : INK, sub = on ? WHITE : SOFTER; icon(e, 17, py + 8, 32); float x = 58, w = W - x - 17;
             float z = 17; while (g.measure(e.name, z, WIDE) > w && z > 12) z -= .5f; g.text(fit(e.name, w, z, WIDE), x, py + 21.5f, z, WIDE, ink, Gfx.LEFT);
             String s = state(e); boolean up = s.equals("Update"); if (e.beta) s = s.isEmpty() ? "Beta" : "Beta \u00b7 " + s; float tw = W - x - 17; if (s.isEmpty()) g.text(fit(e.by.isEmpty() ? e.tag : e.tag + " by " + e.by, tw, 12.5f, T), x, py + 37.5f, 12.5f, T, sub, Gfx.LEFT);
             else { float sw = g.measure(s, 11.5f, B) + 12; String tag = fit(e.tag, tw - sw - 6, 12.5f, T); g.text(tag, x, py + 37.5f, 12.5f, T, sub, Gfx.LEFT); float cx = x + (tag.isEmpty() ? 0 : g.measure(tag, 12.5f, T) + 7); g.round(cx, py + 27, sw, 14, 7, up ? SUN : on ? WHITE : BAND); g.text(s, cx + sw / 2, py + 38, 11.5f, B, up ? BLACK : on ? SEL : SOFTER, Gfx.CENTER); }

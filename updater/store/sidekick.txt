@@ -1,5 +1,4 @@
 app com.t9tools.sidekick
-key 3
 tag Ask anything
 colors #ffd3ee #ffd3ee #0c2b46 #ffd3ee
 icon icon-sidekick-bfa2613e.webp

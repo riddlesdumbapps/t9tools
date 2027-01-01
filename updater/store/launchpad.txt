@@ -1,5 +1,4 @@
 app com.t9tools.launchpad
-key 1
 tag The home screen
 colors #16505c #0b2230 #ffffff #0b2230
 icon icon-launchpad-91c863a1.webp

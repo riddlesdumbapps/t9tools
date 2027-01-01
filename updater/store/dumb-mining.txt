@@ -1,5 +1,4 @@
 app ca.riddlesdumbapps.dumbdigger
-key 9
 tag Game
 colors #55aef0 #55aef0 #0d1420 #ffffff
 game

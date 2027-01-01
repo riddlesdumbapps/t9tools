@@ -1,5 +1,4 @@
 app com.t9tools.weighin
-key 7
 tag Weight
 colors #ff8437 #ff8437 #1d1006 #ff8437
 icon icon-weigh-in-95a34436.webp

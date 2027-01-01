@@ -1,5 +1,4 @@
 app com.t9tools.tapedeck
-key 4
 tag Music
 colors #1a0b38 #6b2a78 #ffffff #1a0b38
 icon icon-tapedeck-87885b75.webp

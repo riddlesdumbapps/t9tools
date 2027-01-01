@@ -12,7 +12,6 @@ sha256 abf17a2585c2da0168451f21151686a020e7a0904d39eabce2f02f1f5cfcb5f5
 url https://github.com/riddlesdumbapps/t9tools/releases/download/atlas-0.1.0/Atlas-0.1.0.apk
 date 2027-01-01
 about Offline maps and directions
-key #
 tag Maps
 colors #1a55b8 #1a55b8 #ffffff #1a55b8
 icon icon-atlas-796ab6a3.webp

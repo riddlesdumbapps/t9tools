@@ -25,7 +25,6 @@ url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Laun
 date 2026-12-30
 about Home screen made for keypad phones
 tip Launchpad can be your home screen and show your notifications. Open it, and it helps you turn that on.
-key 1
 tag The home screen
 colors #16505c #0b2230 #ffffff #0b2230
 icon icon-launchpad-91c863a1.webp
@@ -60,7 +59,6 @@ sha256 a53cf9a64853afaec824a812ca56a3758fdf4e97f0be21ef3c44735fe1179d9b
 url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Pigeon-0.2.0.apk
 date 2026-12-30
 about Signal messages and calls with keys only
-key 2
 tag Signal messages
 colors #00695c #00695c #ffffff #00695c
 icon icon-pigeon-38723417.webp
@@ -99,7 +97,6 @@ sha256 aa54436054871b30e5a618717b3cfee7a9d9171868a6dc18cbd4242f9860141e
 url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Sidekick-1.7.1.apk
 date 2026-12-30
 about Ask out loud, hear a short answer
-key 3
 tag Ask anything
 colors #ffd3ee #ffd3ee #0c2b46 #ffd3ee
 icon icon-sidekick-bfa2613e.webp
@@ -130,7 +127,6 @@ sha256 d941fe50f046900d76bd786e52ed3be992fa13a04497e6bd582427ff43a082aa
 url https://github.com/riddlesdumbapps/t9tools/releases/download/tapedeck-0.5.1/Tapedeck-0.5.1.apk
 date 2027-01-01
 about Music player with cassettes
-key 4
 tag Music
 colors #1a0b38 #6b2a78 #ffffff #1a0b38
 icon icon-tapedeck-87885b75.webp
@@ -169,7 +165,6 @@ sha256 96441aee640a49ba2e962602c8a1d91b75c0824a1c20eb850872f3aa06691f5b
 url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/To-Do-1.7.apk
 date 2026-12-30
 about Lists with reminders
-key 5
 tag Lists
 colors #1b62be #1b62be #ffffff #1b62be
 icon icon-to-do-b3f4e602.webp
@@ -198,7 +193,6 @@ sha256 4fb01a7fcc05744cf9d3042af5b0af05ef48730fbfce00fbe1011c1999fe8ad0
 url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Nutrition-Buddy-4.0.apk
 date 2026-12-30
 about Food log, barcodes, fasting and keto
-key 6
 tag Food log
 colors #0b7a2a #0b7a2a #ffffff #0b7a2a
 icon icon-nutrition-buddy-b05efa21.webp
@@ -236,7 +230,6 @@ sha256 a38eb7949e11c25d31013c265f7c07eb887b062246f2e14337bac9716863c51e
 url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Weigh-In-2.1.apk
 date 2026-12-30
 about Daily weight, trend chart and goal
-key 7
 tag Weight
 colors #ff8437 #ff8437 #1d1006 #ff8437
 icon icon-weigh-in-95a34436.webp
@@ -267,7 +260,6 @@ sha256 383d425cd06b5ee5e34a542d712d402c64d2321a9c4cfa7cf087175344d0bd85
 url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Pocketbook-2.0.apk
 date 2026-12-30
 about Spending, budgets and receipts
-key 8
 tag Money
 colors #8fd694 #8fd694 #0d2a12 #8fd694
 icon icon-pocketbook-7dbd7afb.webp
@@ -296,7 +288,6 @@ sha256 2f044fb35fa224ad0416f402f3e0a1e312cd9229bf4cb2f7431f683e26ab2b2a
 url https://github.com/riddlesdumbapps/t9tools/releases/download/2026.12.30/Dumb-Mining-v3.0.apk
 date 2026-12-30
 about Dig deep and haul the ore home
-key 9
 tag Game
 colors #55aef0 #55aef0 #0d1420 #ffffff
 game
@@ -325,7 +316,6 @@ sha256 adbe6a011e13abb97bc6607aec70f36df584eeb9790890e29c9464bae1912f9d
 url https://github.com/riddlesdumbapps/riddlesdumbapps/releases/download/v1.0/Dumb-Snake-v1.0.4.apk
 date 2026-12-24
 about Eat apples, mind your tail
-key *
 tag Game
 colors #0a0c1c #0a0c1c #3dff6e #0a0c1c
 game
@@ -352,7 +342,6 @@ sha256 3050575020d7e0fe49124cc9246a1d9c70ae2273be0ba71cad3a2617f92b0dda
 url https://github.com/riddlesdumbapps/riddlesdumbapps/releases/download/v1.0/Dumb-Bricks-v1.0.4.apk
 date 2026-12-24
 about Break every brick in 20 levels
-key 0
 tag Game
 colors #0a0c1c #0a0c1c #ffe03a #0a0c1c
 game

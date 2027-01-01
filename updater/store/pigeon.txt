@@ -1,5 +1,4 @@
 app com.t9tools.pigeon
-key 2
 tag Signal messages
 colors #00695c #00695c #ffffff #00695c
 icon icon-pigeon-38723417.webp

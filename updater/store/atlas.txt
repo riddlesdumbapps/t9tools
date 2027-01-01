@@ -1,5 +1,4 @@
 app com.t9tools.atlas
-key #
 tag Maps
 colors #1a55b8 #1a55b8 #ffffff #1a55b8
 icon icon-atlas-796ab6a3.webp

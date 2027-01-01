@@ -1,5 +1,4 @@
 app com.t9tools.todo
-key 5
 tag Lists
 colors #1b62be #1b62be #ffffff #1b62be
 icon icon-to-do-b3f4e602.webp

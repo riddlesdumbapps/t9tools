@@ -9,8 +9,8 @@ import java.util.*;
 final class Catalog {
     static final class Entry {
         String pkg = "", name = "", version = "", about = "", url = "", by = "", tip = "", sha = "", date = "", abi = "";
-        /** For the store: a few words on what it is, one line, a paragraph, its key, its picture, and its colours (top, bottom, text, text on a button). */
-        String tag = "", line = "", intro = "", key = "", icon = ""; int[] colors = {0xFF1B62BE, 0xFF1B62BE, 0xFFFFFFFF, 0xFF1B62BE}; boolean game;
+        /** For the store: a few words on what it is, one line, a paragraph, its picture, and its colours (top, bottom, text, text on a button). */
+        String tag = "", line = "", intro = "", icon = ""; int[] colors = {0xFF1B62BE, 0xFF1B62BE, 0xFFFFFFFF, 0xFF1B62BE}; boolean game;
         /** Pictures as {file, caption}, and what it can do as {title, words}. */
         final List<String[]> pics = new ArrayList<String[]>(), feats = new ArrayList<String[]>(); final List<String> notes = new ArrayList<String>();
         int code, sdk; long size;
@@ -44,7 +44,7 @@ final class Catalog {
                 else if (k.equals("by")) e.by = v; else if (k.equals("tip")) e.tip = v;
                 else if (k.equals("url")) e.url = v; else if (k.equals("sha256")) e.sha = v.toLowerCase(Locale.US); else if (k.equals("date")) e.date = v; else if (k.equals("abi")) e.abi = v;
                 else if (k.equals("code")) e.code = Integer.parseInt(v); else if (k.equals("sdk")) e.sdk = Integer.parseInt(v); else if (k.equals("size")) e.size = Long.parseLong(v);
-                else if (k.equals("tag")) e.tag = v; else if (k.equals("line")) e.line = v; else if (k.equals("intro")) e.intro = v; else if (k.equals("key")) e.key = v; else if (k.equals("note")) e.notes.add(v); else if (k.equals("game")) e.game = true;
+                else if (k.equals("tag")) e.tag = v; else if (k.equals("line")) e.line = v; else if (k.equals("intro")) e.intro = v; else if (k.equals("note")) e.notes.add(v); else if (k.equals("game")) e.game = true;
                 else if (k.equals("icon")) { if (v.matches(FILE)) e.icon = v; }
                 else if (k.equals("pic")) { int s = v.indexOf(' '); String f = s < 0 ? v : v.substring(0, s); if (f.matches(FILE)) e.pics.add(new String[]{f, s < 0 ? "" : v.substring(s + 1).trim()}); }
                 else if (k.equals("feat")) { int s = v.indexOf('|'); e.feats.add(new String[]{s < 0 ? "" : v.substring(0, s).trim(), v.substring(s + 1).trim()}); }
