@@ -74,7 +74,7 @@ public final class MainActivity extends FragmentActivity implements MapRendering
         catch (IOException e) { pages.add(new Page.Ask(this, "Storage trouble", "Atlas couldn't set up its folder. Is the phone's storage full?", "Close", this::finish)); redraw(); }
     }
     private void begin() {
-        if (ready || isDestroyed()) return; ready = true;
+        if (ready || isDestroyed()) return; ready = true; MapLook.prepare();
         if (!App.me.prefs.contains("streets")) { App.me.prefs.edit().putBoolean("streets", true).apply(); if ("en".equals(java.util.Locale.getDefault().getLanguage())) app.organicmaps.sdk.util.Config.TTS.setAnnounceStreets(true); }
         Framework.nativePlacePageActivationListener(this); RoutingController.get().attach(this); storage = MapManager.nativeSubscribe(this); App.me.gps().addListener(this);
         map = new MapView(this); map.setFocusable(false);
@@ -86,13 +86,14 @@ public final class MainActivity extends FragmentActivity implements MapRendering
     @Override public void onRenderingCreated() { later.post(this::area); }
     @Override public void onRenderingRestored() { later.post(this::area); }
     @Override public void onRenderingInitializationFinished() { runOnUiThread(() -> {
-        if (drawn) return; drawn = true; if (!RoutingController.get().isNavigating()) Framework.nativeSwitchToUsingVehicleStyle(false); mapLook(); // the driving colours stay on if the app was closed on the way Framework.nativeRestoreDownloadQueue(); gpsOn(); area();
+        if (drawn) return; drawn = true; if (!RoutingController.get().isNavigating()) Framework.nativeSwitchToUsingVehicleStyle(false); mapLook();
+        if (app.organicmaps.sdk.util.ConnectionState.INSTANCE.isWifiConnected()) Framework.nativeRestoreDownloadQueue(); gpsOn(); area();
         LocationState.nativeSetListener(m -> runOnUiThread(() -> { if (m == LocationState.PENDING_POSITION) gpsOn(); redraw(); }));
         if (asked != null) { Uri u = asked; asked = null; geo(u); } redraw();
     }); }
 
     @Override protected void onResume() {
-        super.onResume(); resumed = true; if (App.me.engine.arePlatformAndCoreInitialized()) OrganicMaps.nativeSetContext(this); gpsOn(); theme(); if (top().typing()) keyboard(); top().shown(); redraw();
+        super.onResume(); resumed = true; if (App.me.engine.arePlatformAndCoreInitialized()) OrganicMaps.nativeSetContext(this); gpsOn(); theme(); if (top().typing()) keyboard(); top().shown(); awake(); redraw();
     }
     @Override protected void onPause() {
         super.onPause(); resumed = false; stopPan(); if (App.me.engine.arePlatformAndCoreInitialized()) OrganicMaps.nativeSetContext(getApplicationContext());
@@ -129,6 +130,7 @@ public final class MainActivity extends FragmentActivity implements MapRendering
     private void changed() { if (top().typing()) openBox(); top().shown(); area(); mapLook(); awake(); redraw(); }
     void redraw() { if (view != null) { tell(); view.invalidate(); } }
     void awake2() { awake(); }
+    /** The screen stays on while directions are running or a map is downloading. Call it after every change of either, as Android only looks at the flag. */
     private void awake() { if (RoutingController.get().isNavigating() || top() instanceof Pages.Maps && ready && MapManager.nativeIsDownloading()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
     void say(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
 
@@ -179,13 +181,13 @@ public final class MainActivity extends FragmentActivity implements MapRendering
         RoutingController rc = RoutingController.get(); if (!rc.isBuilt()) return; app.organicmaps.sdk.routing.JunctionInfo[] j = null;
         if (practise) { j = Framework.nativeGetRouteJunctionPoints(13.9); if (j == null || j.length == 0) return; }
         practice = practise; Pages.Nav n = new Pages.Nav(this, route() != null ? route().to : null, practise); swap(n);
-        if (!practise) { rc.start(); speak(); return; }
+        if (!practise) { rc.start(); awake(); speak(); return; }
         // The engine goes on guessing from the last real position for 2 seconds. It must be over that, or the drive ends at once for someone already there.
         app.organicmaps.sdk.routing.JunctionInfo[] way = j; App.me.gps().stop();
-        later.postDelayed(() -> { if (!practice || !pages.contains(n) || !rc.isBuilt()) return; rc.start(); App.me.gps().startNavigationSimulation(way); speak(); redraw(); }, 3000);
+        later.postDelayed(() -> { if (!practice || !pages.contains(n) || !rc.isBuilt()) return; rc.start(); awake(); App.me.gps().startNavigationSimulation(way); speak(); redraw(); }, 3000);
     }
     private void speak() { if (granted()) try { startForegroundService(new Intent(this, NavService.class)); } catch (RuntimeException e) { say("Directions will stop if you leave this screen"); } }
-    private void over() { if (practice) { practice = false; App.me.gps().stopNavigationSimulation(); } stopService(new Intent(this, NavService.class)); mapLook(); gpsOn(); }
+    private void over() { if (practice) { practice = false; App.me.gps().stopNavigationSimulation(); } stopService(new Intent(this, NavService.class)); mapLook(); gpsOn(); awake(); }
     static void endRoute() { RoutingController.get().cancel(); if (live != null) live.over(); }
     void stopRoute() { endRoute(); home(); }
     void arrived() { Places.Place to = null; for (Page p : pages) if (p instanceof Pages.Nav) to = ((Pages.Nav) p).to; boolean was = practice; endRoute(); home(); push(new Page.Ask(this, was ? "End of the practice drive" : "You're here", to == null ? "" : to.name, "Done", null)); }
@@ -206,7 +208,7 @@ public final class MainActivity extends FragmentActivity implements MapRendering
         box.setTextColor(look.text); box.setHintTextColor(look.faint); mapLook();
     }
     /** Never while a route is up: changing the map's colours can lose the blue line. It catches up when the route is closed. */
-    private void mapLook() { if (!ready || look == null || !Map.isEngineCreated() || RoutingController.get().isPlanning() || RoutingController.get().isNavigating()) return; MapAppearance m = look.dark ? MapAppearance.Dark : MapAppearance.Light; if (MapAppearance.get() != m) MapAppearance.set(m); }
+    private void mapLook() { if (!ready || look == null || !Map.isEngineCreated() || RoutingController.get().isPlanning() || RoutingController.get().isNavigating()) return; MapLook.show(look.dark); }
     @Override public void onConfigurationChanged(@NonNull Configuration c) { super.onConfigurationChanged(c); theme(); redraw(); }
     @Override public void onWindowFocusChanged(boolean on) { super.onWindowFocusChanged(on); focused = on; told = null; if (on) { theme(); tell(); } }
     private boolean focused; private String told;

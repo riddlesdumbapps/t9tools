@@ -20,6 +20,8 @@ import app.organicmaps.sdk.util.Config;
 public final class NavService extends Service implements LocationListener {
     private static final int ID = 1;
     private String told = "";
+    /** Without it the processor may sleep between turns once the phone is closed, and a turn would be spoken late. */
+    private android.os.PowerManager.WakeLock lock;
 
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public int onStartCommand(Intent i, int f, int id) {
@@ -30,9 +32,10 @@ public final class NavService extends Service implements LocationListener {
         }
         try { ServiceCompat.startForeground(this, ID, note("Directions", "Getting started"), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION); } catch (RuntimeException e) { stopSelf(); return START_NOT_STICKY; }
         App.me.gps().addListener(this);
+        if (lock == null) { lock = getSystemService(android.os.PowerManager.class).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "atlas:directions"); lock.acquire(12 * 3600 * 1000L); }
         return START_NOT_STICKY;
     }
-    @Override public void onDestroy() { App.me.gps().removeListener(this); TtsPlayer.INSTANCE.stop(); super.onDestroy(); }
+    @Override public void onDestroy() { if (lock != null && lock.isHeld()) lock.release(); App.me.gps().removeListener(this); TtsPlayer.INSTANCE.stop(); super.onDestroy(); }
     @Override public void onTaskRemoved(Intent i) { MainActivity.endRoute(); stopSelf(); }
 
     @Override public void onLocationUpdated(@NonNull Location l) {

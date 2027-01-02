@@ -12,10 +12,10 @@ android {
         applicationId = "com.t9tools.atlas"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
+        versionCode = 2
         // only the test build for the emulator may fetch maps from a plain http server on this computer
         manifestPlaceholders["plainHttp"] = project.hasProperty("x64")
-        versionName = "0.1.0"
+        versionName = "0.1.1"
         ndk { abiFilters += if (project.hasProperty("x64")) "x86_64" else "arm64-v8a" }
     }
     signingConfigs {

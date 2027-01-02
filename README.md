@@ -12,7 +12,7 @@ Apps for keypad phones, made to be used without a touch screen. Everything works
 | [Nutrition Buddy](nutrition-buddy) | Food log, barcode scanning, fasting and keto | 4.0 |
 | [Pocketbook](pocketbook) | Spending, budgets and receipt scanning | 2.0 |
 | [Sidekick](sidekick) | Ask a question out loud, hear a short answer | 1.7.1 |
-| [Atlas](atlas) | Offline maps and directions | 0.1.0 (beta) |
+| [Atlas](atlas) | Offline maps and directions | 0.1.1 (beta) |
 
 The games, Dumb Mining, Dumb Snake and Dumb Bricks, are in [riddlesdumbapps](https://github.com/riddlesdumbapps/riddlesdumbapps).
 

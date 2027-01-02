@@ -1,4 +1,4 @@
-# Atlas 0.1.0 (beta)
+# Atlas 0.1.1 (beta)
 
 Offline maps and directions for the Sonim XP3+ 5G (X320), by keypad only. Part of T9Tools by riddlesdumbapps.
 Package com.t9tools.atlas. Our own screens (the `atlas/` folder) on the CoMaps map engine (Apache 2.0).
@@ -9,6 +9,8 @@ Package com.t9tools.atlas. Our own screens (the `atlas/` folder) on the CoMaps m
   - only the `:sdk` and `:atlas` modules are built (CoMaps' own app isn't included);
   - a practice drive can be started away from where you are, and stopped (`LocationHelper`, `routing_session`);
   - "Nearby" on a map zoomed far out means near the user (`libs/search/processor`).
+- `looks/`: makes the map's colours (Modern, Bright, High contrast, Paper atlas, and the night version) out of CoMaps' own style:
+  `looks.py` the map, `icons.py` the icons on it, `ship.sh` both, and puts them in `android/atlas/src/main/assets`. See `MapLook.java`.
 - `build.sh`: the build command.
 
 ## Rules for the app
@@ -25,8 +27,9 @@ Package com.t9tools.atlas. Our own screens (the `atlas/` folder) on the CoMaps m
    (needs ICU dev files, uconv, optipng and Qt 6 with qt6-positioning).
 3. Put `World.mwm` and `WorldCoasts.mwm` (version 261225) and `data/copyright.html` in
    `android/atlas/src/main/assets/`. Map files are at `<server>/maps/2026.10.27/261225/<Name>.mwm`.
-4. Android SDK with NDK 28.2.13676358, platform 36, build-tools 36.0.0 and CMake 3.31.6, named in `android/local.properties`.
-5. Set `T9_KEYSTORE` and `T9_KEYPASS`, then `bash build.sh arm64`. Without a key the APK is unsigned. The key is not in
+4. Make the map looks: `COMAPS=$PWD bash <this folder>/looks/ship.sh`. Without them the map has CoMaps' colours and the other looks don't work.
+5. Android SDK with NDK 28.2.13676358, platform 36, build-tools 36.0.0 and CMake 3.31.6, named in `android/local.properties`.
+6. Set `T9_KEYSTORE` and `T9_KEYPASS`, then `bash build.sh arm64`. Without a key the APK is unsigned. The key is not in
    this archive and must never be. Check with `apksigner verify --print-certs`: the SHA-256 starts 69ae0a8c.
 New version: raise versionCode and versionName in `atlas/build.gradle.kts`.
 
@@ -38,10 +41,10 @@ after each start, or our screens stay invisible over the map. Push a map to
 The x64 build alone may use a plain http map server: set the preference `CustomMapDownloadUrl`.
 
 ## What was and wasn't tested
-On the simulated phone: map, search, Nearby, routes, the list of turns, live directions, a practice drive, downloading a map
-(from a local copy of the server), GPS page, settings, light and dark. Changed after the last simulated run, so unproven:
-street names without "[BC 99]", and the map keeping its colours while a route is up (the blue line vanished when it was
-restyled; see `mapLook`). Never provable there: the Sonim soft keys, the voice, real GPS, smoothness, the lid, CoMaps' servers.
+0.1.0 on a real X320: GPS, the blue line, spoken turns and smoothness are good; the screen dimmed during
+directions, which 0.1.1 fixes. On the simulated phone, 0.1.1: the screen is held on from Start until directions end, also on the list of turns, and
+sleeps again after; with the screen off, directions go on; the map looks switch at once and the blue line is drawn after a switch.
+Not tried yet: 0.1.1 on the phone, and spoken turns with the phone closed there.
 
 ## Map server
 The beta downloads maps from CoMaps' servers, which volunteers run. CoMaps' docs (`docs/DEPLOY_OWN_MAP_SERVER.md`) say a
