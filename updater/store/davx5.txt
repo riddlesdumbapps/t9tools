@@ -1,0 +1,19 @@
+app at.bitfire.davdroid
+tag Calendar sync
+colors #3f6b22 #3f6b22 #ffffff #3f6b22
+icon icon-davx5-8af06abd.webp
+line Your calendar and contacts, in the phone’s own Calendar and Contacts.
+intro DAVx5 connects the calendar and contacts you already have online with the apps that came with your phone. Add an event on your computer and it shows up on the phone, and the other way around. It works well with the Sonim’s own Calendar app.
+pic davx5-1-e3441030.webp Choosing calendars
+pic davx5-2-f3546379.webp Ways to sign in
+pic davx5-3-44b67552.webp Setting it up
+feat Works with the apps you have | There’s no new calendar to learn. Your events show up in the phone’s own Calendar.
+feat Many services | Google, Nextcloud and other services that use CalDAV and CardDAV.
+feat Both ways | Changes on the phone go to your account, and changes in your account come to the phone.
+feat Free and open | DAVx5 is open source. This is the free version from its maker’s own page. You can support them at davx5.com/donate.
+note To set it up, open DAVx5 and go through its first pages. On Permissions, turn on “All of the below”.
+note Then choose Add account and sign in. For a Google account, scroll down to Google Contacts / Calendar. You sign in on Google’s own page, in the browser.
+note Last, press OK on a calendar, press Down to Synchronization and press OK. Its events come to the phone’s Calendar.
+note DAVx5’s maker says Google sign-in isn’t officially supported and could stop working.
+note If you got DAVx5 from another store, such as F-Droid, it may be signed differently. Then keep updating it there.
+note The screens were made for touch phones, but the arrows and OK reach everything you need to sync a calendar.

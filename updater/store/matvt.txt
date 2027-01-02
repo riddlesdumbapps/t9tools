@@ -1,0 +1,19 @@
+app com.android.cts.io.github.virresh.matvt
+tag Pointer
+colors #00545c #00545c #ffffff #00545c
+icon icon-matvt-9287a675.webp
+line A mouse pointer for apps that need touch, moved with the arrows.
+intro Some apps have buttons the keys can’t reach. MATVT puts a pointer on the screen, so you can go to them with the arrows and press OK to tap.
+pic matvt-1-164ccfc2.webp The pointer on a button
+pic matvt-2-27200322.webp Turning it on
+pic matvt-3-119f15ac.webp Its settings
+feat Arrows and OK | The arrows move the pointer. Press OK to tap what it points at.
+feat There when you need it | Hold both volume buttons to turn MATVT on. Hold them again to turn it off.
+feat Scrolling too | While the pointer shows, press * to scroll with the arrows. Press * again to go back to the pointer.
+feat Free and open | MATVT is open source. This is version 1.0.3 from its maker’s own page, the one made for phones.
+note Set it up once. Open MATVT and choose Setup permissions. Let it display over other apps first. Press Back, choose Setup permissions again, and open Mouse Toggle Service.
+note There, turn on the shortcut and choose Allow. Hold both volume buttons. The first time, choose Turn on, then hold them again.
+note Then pick the pointer’s key. In MATVT, tick Override activation key, type 17 and choose Save. 17 is the * key.
+note From now on: hold both volume buttons, then hold * for a second. The pointer appears. Hold * again to hide it.
+note Android warns that it can control your phone. That’s how it presses things for you. MATVT works without internet.
+note Newer versions are made for TVs, so MATVT stays at 1.0.3 here.

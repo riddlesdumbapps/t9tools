@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Every screen, driven by the D-pad, OK, Back and the soft keys. The look is the T9Tools website's: its yellow, its lettering, its drawn phone. */
 final class App {
-    static final String VERSION = "2.2";
+    static final String VERSION = "2.3";
     static final int UP = 10, DOWN = 11, LEFT = 12, RIGHT = 13, OK = 14, BACK = 15, STAR = 16, POUND = 17, SOFT = 20;      // SOFT + 0, 1, 2: left, middle, right
     static final int SHOP = 0, DETAIL = 1, SETTINGS = 2, PICK = 3, LIST = 4, PHOTO = 5;
     static final int SUN = 0xFFFFC91F, BLACK = 0xFF16140F, WHITE = 0xFFFFFFFF, BLUE = 0xFF1B62BE;

@@ -23,7 +23,7 @@ The lettering is Archivo and, for the games, Jersey 10, both under the SIL Open 
 ## First install
 From a computer, like the other apps, and with the switch Android wants turned on at the same time:
 
-    adb install -r T9Tools-2.2.apk
+    adb install -r T9Tools-2.3.apk
     adb shell appops set com.t9tools.updater REQUEST_INSTALL_PACKAGES allow
 
 Without the second line the app opens Android's own screen for it. On a plain Android 14 that screen's switch can't be reached with the arrows, only with a Tab key. Apps put on with `adb install -r -i com.t9tools.updater <file>.apk` can be updated without a question from the start.

@@ -13,6 +13,8 @@ final class Trust {
         {"ca.riddlesdumbapps.", "a4b635a3082bdd499c854f762fe528763b10a5e4d936676c4a3ae7a1c1b4ca63", OURS},
         {"io.github.sspanak.tt9", "57f09ab8dcfedbb63fa309362fedbbb0d8026cada8b2dc78ff00057f98c6020b", "https://github.com/sspanak/tt9/"},
         {"org.schabi.parakeetype", "2bbe35a932d87f8408bdb6e3ab86fc43f42d362c4093388825d82c81bb167bd6", "https://github.com/theScrabi/Parakeetype/"},
+        {"at.bitfire.davdroid", "b39e7b77ec853483646b21b4a3e3ca540ba094ef8daa18e87e0be1fa4638d321", "https://github.com/bitfireAT/davx5-ose/"},
+        {"com.android.cts.io.github.virresh.matvt", "3c89a9e9c6b9ae61b16a5710e54ae3521e4df8fc9a0251cb79356ddf52461c6c", "https://github.com/virresh/matvt/"},
     };
     private static String[] who(String pkg) { for (String[] w : WHO) if (w[0].endsWith(".") ? pkg.startsWith(w[0]) : pkg.equals(w[0])) return w; return null; }
     static boolean signed(String pkg, String cert) { String[] w = who(pkg); return w != null && w[1].equals(cert); }

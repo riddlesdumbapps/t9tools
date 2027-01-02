@@ -1,4 +1,14 @@
 {
+ "https://github.com/bitfireAT/davx5-ose/releases/download/v4.5.24.1-ose/davx5-405240100-4.5.24.1-ose-release.apk": {
+  "abi": "arm64-v8a armeabi-v7a x86 x86_64",
+  "cert": "b39e7b77ec853483646b21b4a3e3ca540ba094ef8daa18e87e0be1fa4638d321",
+  "code": 405240100,
+  "own": "4.5.24.1-ose",
+  "pkg": "at.bitfire.davdroid",
+  "sdk": 24,
+  "sha256": "cb19c237f3bd1b4e7bec7dfe594cc8faa90158883dc8a1119be57d036d2ffd4f",
+  "size": 18249126
+ },
  "https://github.com/riddlesdumbapps/riddlesdumbapps/releases/download/v1.0/Dumb-Bricks-v1.0.4.apk": {
   "abi": "",
   "cert": "a4b635a3082bdd499c854f762fe528763b10a5e4d936676c4a3ae7a1c1b4ca63",
@@ -208,5 +218,15 @@
   "sdk": 31,
   "sha256": "da220f82632fd7e49b44908f95b3362d12ac1d84b5315985e3931e8e8928fb06",
   "size": 63093197
+ },
+ "https://github.com/virresh/matvt/releases/download/phone-v1.03/matvt-v1.0.3-phone-app-release.apk": {
+  "abi": "",
+  "cert": "3c89a9e9c6b9ae61b16a5710e54ae3521e4df8fc9a0251cb79356ddf52461c6c",
+  "code": 103,
+  "own": "1.0.3",
+  "pkg": "com.android.cts.io.github.virresh.matvt",
+  "sdk": 23,
+  "sha256": "91ad068d84334de9abaf640a6b18be3829236d314c38697cb7319a90e0db8928",
+  "size": 2063423
  }
 }

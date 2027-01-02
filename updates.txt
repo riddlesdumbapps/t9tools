@@ -411,4 +411,65 @@ feat Ready right away | The model stays in memory, so it starts writing as soon 
 note It needs a voice model of about 630 MB, which you download once in the browser. Use Wi-Fi.
 note Its screens were drawn for touch phones, and these pictures come from one.
 
+app at.bitfire.davdroid
+name DAVx5
+version 4.5.24.1
+code 405240100
+sdk 24
+abi arm64-v8a armeabi-v7a x86 x86_64
+size 18249126
+sha256 cb19c237f3bd1b4e7bec7dfe594cc8faa90158883dc8a1119be57d036d2ffd4f
+url https://github.com/bitfireAT/davx5-ose/releases/download/v4.5.24.1-ose/davx5-405240100-4.5.24.1-ose-release.apk
+about Syncs your calendar and contacts
+by bitfire web engineering
+tip Open DAVx5 and add your calendar account. Your events then show up in the phone's own Calendar.
+tag Calendar sync
+colors #3f6b22 #3f6b22 #ffffff #3f6b22
+icon icon-davx5-8af06abd.webp
+line Your calendar and contacts, in the phone’s own Calendar and Contacts.
+intro DAVx5 connects the calendar and contacts you already have online with the apps that came with your phone. Add an event on your computer and it shows up on the phone, and the other way around. It works well with the Sonim’s own Calendar app.
+pic davx5-1-e3441030.webp Choosing calendars
+pic davx5-2-f3546379.webp Ways to sign in
+pic davx5-3-44b67552.webp Setting it up
+feat Works with the apps you have | There’s no new calendar to learn. Your events show up in the phone’s own Calendar.
+feat Many services | Google, Nextcloud and other services that use CalDAV and CardDAV.
+feat Both ways | Changes on the phone go to your account, and changes in your account come to the phone.
+feat Free and open | DAVx5 is open source. This is the free version from its maker’s own page. You can support them at davx5.com/donate.
+note To set it up, open DAVx5 and go through its first pages. On Permissions, turn on “All of the below”.
+note Then choose Add account and sign in. For a Google account, scroll down to Google Contacts / Calendar. You sign in on Google’s own page, in the browser.
+note Last, press OK on a calendar, press Down to Synchronization and press OK. Its events come to the phone’s Calendar.
+note DAVx5’s maker says Google sign-in isn’t officially supported and could stop working.
+note If you got DAVx5 from another store, such as F-Droid, it may be signed differently. Then keep updating it there.
+note The screens were made for touch phones, but the arrows and OK reach everything you need to sync a calendar.
+
+app com.android.cts.io.github.virresh.matvt
+name MATVT
+version 1.0.3
+code 103
+sdk 23
+size 2063423
+sha256 91ad068d84334de9abaf640a6b18be3829236d314c38697cb7319a90e0db8928
+url https://github.com/virresh/matvt/releases/download/phone-v1.03/matvt-v1.0.3-phone-app-release.apk
+about A mouse pointer moved with the arrows
+by Viresh Gupta
+tip Open MATVT and choose Setup permissions. Its page here shows each step, with both volume buttons as the shortcut.
+tag Pointer
+colors #00545c #00545c #ffffff #00545c
+icon icon-matvt-9287a675.webp
+line A mouse pointer for apps that need touch, moved with the arrows.
+intro Some apps have buttons the keys can’t reach. MATVT puts a pointer on the screen, so you can go to them with the arrows and press OK to tap.
+pic matvt-1-164ccfc2.webp The pointer on a button
+pic matvt-2-27200322.webp Turning it on
+pic matvt-3-119f15ac.webp Its settings
+feat Arrows and OK | The arrows move the pointer. Press OK to tap what it points at.
+feat There when you need it | Hold both volume buttons to turn MATVT on. Hold them again to turn it off.
+feat Scrolling too | While the pointer shows, press * to scroll with the arrows. Press * again to go back to the pointer.
+feat Free and open | MATVT is open source. This is version 1.0.3 from its maker’s own page, the one made for phones.
+note Set it up once. Open MATVT and choose Setup permissions. Let it display over other apps first. Press Back, choose Setup permissions again, and open Mouse Toggle Service.
+note There, turn on the shortcut and choose Allow. Hold both volume buttons. The first time, choose Turn on, then hold them again.
+note Then pick the pointer’s key. In MATVT, tick Override activation key, type 17 and choose Save. 17 is the * key.
+note From now on: hold both volume buttons, then hold * for a second. The pointer appears. Hold * again to hide it.
+note Android warns that it can control your phone. That’s how it presses things for you. MATVT works without internet.
+note Newer versions are made for TVs, so MATVT stays at 1.0.3 here.
+
 end

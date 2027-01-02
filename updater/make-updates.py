@@ -38,6 +38,12 @@ OTHERS = [
          tip="Open TT9, turn it on as a keyboard and choose it. Then load your language there; it downloads once."),
     dict(pkg="org.schabi.parakeetype", name="Parakeetype", about="Voice typing that stays on the phone", by="Christian Schabesberger", repo="theScrabi/Parakeetype", file="parakeetype.apk",
          tip="Open Parakeetype and follow its three steps. It needs a voice model of about 630 MB, so use Wi-Fi."),
+    # the file's name has the version code in it, which is in the source
+    dict(pkg="at.bitfire.davdroid", name="DAVx5", about="Syncs your calendar and contacts", by="bitfire web engineering", repo="bitfireAT/davx5-ose", tag="v%s-ose", file="davx5-{code}-%s-ose-release.apk",
+         code=("build-logic/src/main/kotlin/davx5/buildlogic/AppVersion.kt", r"CODE: Int = (\d+)"), tip="Open DAVx5 and add your calendar account. Your events then show up in the phone's own Calendar."),
+    # only this version: the newer ones are for televisions
+    dict(pkg="com.android.cts.io.github.virresh.matvt", name="MATVT", about="A mouse pointer moved with the arrows", by="Viresh Gupta", repo="virresh/matvt", tag="phone-v1.03", only="1.0.3", file="matvt-v%s-phone-app-release.apk",
+         tip="Open MATVT and choose Setup permissions. Its page here shows each step, with both volume buttons as the shortcut."),
 ]
 
 def trust():
@@ -105,15 +111,20 @@ def entries(found):
         yield dict(s, name=name, about=about, tip=TIPS.get(pkg, ""), version=v, url=url, date=date, new=news(body, name), was={c: w for c, _, w, *_ in vs if c < code})
 def others():
     for o in OTHERS:
-        tags = re.findall(r"refs/tags/v(\d+(?:\.\d+)*)$", subprocess.check_output(["git", "ls-remote", "--tags", "https://github.com/" + o["repo"]], text=True), re.M)
+        tag = o.get("tag", "v%s"); tags = [o["only"]] if "only" in o else re.findall(r"refs/tags/" + re.escape(tag).replace("%s", r"(\d+(?:\.\d+)*)") + "$", subprocess.check_output(["git", "ls-remote", "--tags", "https://github.com/" + o["repo"]], text=True), re.M)
         for v in sorted(set(tags), key=lambda t: [int(x) for x in t.split(".")], reverse=True)[:3]:
-            url = "https://github.com/%s/releases/download/v%s/%s" % (o["repo"], v, o["file"] % v if "%s" in o["file"] else o["file"])
-            try: s = look(url)
+            t = tag % v if "%s" in tag else tag; f = o["file"] % v if "%s" in o["file"] else o["file"]
+            try:
+                if "code" in o: f = f.replace("{code}", re.search(o["code"][1], urllib.request.urlopen("https://raw.githubusercontent.com/%s/%s/%s" % (o["repo"], t, o["code"][0]), timeout=60).read().decode())[1])
+                url = "https://github.com/%s/releases/download/%s/%s" % (o["repo"], t, f); s = look(url)
             except urllib.error.HTTPError as e:
                 if e.code == 404: continue       # tagged, but not out yet
                 raise
             if s["pkg"] != o["pkg"]: raise SystemExit("unexpected app at " + url)
             yield dict(s, **{k: o[k] for k in ("name", "about", "by", "tip")}, version=v, url=url, date="", new=[], was={}); break
+        else:      # their page looks different now: keep offering the newest one we know
+            old = [(s["code"], u) for u, s in seen.items() if s["pkg"] == o["pkg"]]
+            if old: u = max(old)[1]; print("NOTHING NEW FOUND for", o["name"]); yield dict(seen[u], **{k: o[k] for k in ("name", "about", "by", "tip")}, version=re.sub(r"[^\d.].*", "", seen[u]["own"]), url=u, date="", new=[], was={})
 
 def store():
     """What the store shows of each app, from store/*.txt: the same words the app reads, and pictures that must be there."""
