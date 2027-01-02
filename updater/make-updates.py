@@ -20,6 +20,7 @@ APPS = {
     "com.t9tools.pigeon": ("Pigeon", "Signal messages and calls with keys only"),
     "com.t9tools.sidekick": ("Sidekick", "Ask out loud, hear a short answer"),
     "com.t9tools.tapedeck": ("Tapedeck", "Music player with cassettes"),
+    "com.t9tools.podbooth": ("Podbooth", "Podcasts in a cozy recording booth"),
     "com.t9tools.atlas": ("Atlas", "Offline maps and directions"),
     "com.t9tools.todo": ("To-Do", "Lists with reminders"),
     "com.t9tools.nutrition": ("Nutrition Buddy", "Food log, barcodes, fasting and keto"),

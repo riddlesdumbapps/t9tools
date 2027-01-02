@@ -1,0 +1,68 @@
+{
+ "picks": [
+  {
+   "apple": "493536367",
+   "title": "Under the Influence",
+   "author": "Apostrophe Podcast Network",
+   "why": "Terry O'Reilly tells the stories behind the ads that changed our lives.",
+   "feed": "https://undertheinfluence.apostrophepodcasts.ca/feed",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/e2/3a/dd/e23add30-ca5a-746c-46c6-d9e61ab76c3b/mza_12738273365665474986.jpeg/400x400bb.jpg"
+  },
+  {
+   "apple": "394775318",
+   "title": "99% Invisible",
+   "author": "Roman Mars",
+   "why": "The hidden design in everyday things, from flags to manhole covers.",
+   "feed": "https://feeds.simplecast.com/BqbsxVfO",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/79/d0/35/79d035ea-9043-b43e-7380-33cd47bd968b/mza_2606971010425550919.jpg/400x400bb.jpg"
+  },
+  {
+   "apple": "1332150124",
+   "title": "32 Thoughts",
+   "author": "Sportsnet",
+   "why": "Elliotte Friedman and Kyle Bukauskas on everything happening in hockey.",
+   "feed": "https://feeds.simplecast.com/fYqFr5h_",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/5d/c2/f4/5dc2f429-ec92-9d5b-fd79-4914a7ec8b13/mza_2796253123363471907.jpg/400x400bb.jpg"
+  },
+  {
+   "apple": "1537788786",
+   "title": "The Rest Is History",
+   "author": "Goalhanger",
+   "why": "Two historians make the past funny, gripping and hard to switch off.",
+   "feed": "https://feeds.megaphone.fm/GLT4787413333",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/be/b8/99/beb899d8-b21c-c781-8bb1-945147196363/mza_2848137437180951071.jpg/400x400bb.jpg"
+  },
+  {
+   "apple": "152249110",
+   "title": "Radiolab",
+   "author": "WNYC Studios",
+   "why": "Big questions about science and life, told with beautiful sound.",
+   "feed": "https://feeds.simplecast.com/EmVW7VGp",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/2b/b2/4d/2bb24d28-f3bb-916f-6bf3-9e125ba5219b/mza_4476298389845914795.jpg/400x400bb.jpg"
+  },
+  {
+   "apple": "151485804",
+   "title": "Quirks and Quarks",
+   "author": "CBC",
+   "why": "CBC's weekly look at new discoveries, and your science questions.",
+   "feed": "https://www.cbc.ca/podcasting/includes/quirksaio.xml",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/85/f7/ba/85f7ba72-086e-8e43-4d8f-9eede3746e76/mza_6861425230992311577.jpg/400x400bb.jpg"
+  },
+  {
+   "apple": "1278815517",
+   "title": "Ologies",
+   "author": "Alie Ward",
+   "why": "Alie Ward asks scientists smart people's silly questions.",
+   "feed": "https://feeds.simplecast.com/FO6kxYGj",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/44/4e/42/444e42f6-1ce8-1e7b-2d50-4ed506c27004/mza_18370866018545460916.jpg/400x400bb.jpg"
+  },
+  {
+   "apple": "1484511465",
+   "title": "Cautionary Tales",
+   "author": "Pushkin Industries",
+   "why": "True tales of mistakes and disasters, and what they can teach us.",
+   "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/c0ae8c6e-22f0-4e9b-ac1c-ae390037ac53/7f5a4714-6b10-4ccf-a424-ae390037ac70/podcast.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/06/02/84/06028448-771b-33bc-aa09-6f8ff5403845/mza_10542795652437011877.jpg/400x400bb.jpg"
+  }
+ ]
+}

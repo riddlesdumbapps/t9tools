@@ -1,0 +1,8 @@
+-keep public class com.t9tools.podbooth.MainActivity
+-keep public class com.t9tools.podbooth.PlayService
+-keep public class com.t9tools.podbooth.LoadService
+-keep public class com.t9tools.podbooth.Fresh$Job
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable
+-dontwarn **
+-ignorewarnings

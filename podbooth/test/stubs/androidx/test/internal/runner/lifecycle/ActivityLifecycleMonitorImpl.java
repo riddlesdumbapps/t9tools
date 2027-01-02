@@ -1,0 +1,2 @@
+package androidx.test.internal.runner.lifecycle;
+import androidx.test.runner.lifecycle.*;public final class ActivityLifecycleMonitorImpl implements ActivityLifecycleMonitor{private final java.util.WeakHashMap<android.app.Activity,Stage> m=new java.util.WeakHashMap<>();public ActivityLifecycleMonitorImpl(){}public Stage getLifecycleStageOf(android.app.Activity a){Stage s=m.get(a);return s==null?Stage.PRE_ON_CREATE:s;}public void signalLifecycleChange(Stage s,android.app.Activity a){m.put(a,s);}}
