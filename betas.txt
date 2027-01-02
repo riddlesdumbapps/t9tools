@@ -3,37 +3,38 @@ t9tools 1
 
 app com.t9tools.atlas
 name Atlas
-version 0.1.0
-code 1
+version 0.1.1
+code 2
 sdk 26
 abi arm64-v8a
-size 128309563
-sha256 abf17a2585c2da0168451f21151686a020e7a0904d39eabce2f02f1f5cfcb5f5
-url https://github.com/riddlesdumbapps/t9tools/releases/download/atlas-0.1.0/Atlas-0.1.0.apk
-date 2027-01-01
+size 136048457
+sha256 0ce3f544e3d8a3a5ef678c837e7b7693ba20579578c098576e48143248c8871e
+url https://github.com/riddlesdumbapps/t9tools/releases/download/atlas-0.1.1/Atlas-0.1.1.apk
+date 2027-01-02
 about Offline maps and directions
 tag Maps
 colors #1a55b8 #1a55b8 #ffffff #1a55b8
 icon icon-atlas-796ab6a3.webp
 line Offline maps and directions, laid out for the keys on your phone.
 intro Download the map of your area once. After that the map, search and directions work without internet, and what you look up stays on your phone. Everything is on the soft keys, the D-pad and the numbers, so nothing is out of reach.
-pic atlas-map-104d0894.webp The map, offline
-pic atlas-route-5a1815f2.webp The whole route
+pic atlas-map-b84f9a9c.webp The map, offline
+pic atlas-route-e0605247.webp The whole route
 pic atlas-steps-8c721485.webp Every turn
 pic atlas-nearby-1a04621c.webp Nearby, closest first
 pic atlas-search-3708d3da.webp Search
 pic atlas-menu-c4c02796.webp The menu
-pic atlas-dark-aafd1d7b.webp Dark at night
+pic atlas-dark-c455fca0.webp Dark at night
 feat Works without internet | Pick a country or region and download it over Wi-Fi. Search and directions then work anywhere on that map.
 feat Made for the keys | Search and Menu are on the soft keys. Arrows move the map, pound zooms in, star zooms out and 0 goes to where you are.
 feat A number for everything | Nearby is 2, Go home is 3, Saved places is 5. The same numbers work on the map and in the menu.
 feat Drive, walk or bike | See the whole route and every turn before you go. Turns can be spoken aloud if your phone has a voice set up.
 feat What's nearby | Food, gas, parking, pharmacies and more, with the closest first.
-feat Light and dark | The map and the menus turn dark at night, or stay the way you like.
+feat Your kind of map | Pick Modern, Bright, High contrast or Paper atlas colours. The map and the menus turn dark at night, or stay the way you like.
 note This is a beta: an early version to try out. Directions can be wrong, so follow the road and its signs.
 note There is no live traffic. Map data is © OpenStreetMap contributors, and some places will be missing.
-note The download is 122 MB with a map of the whole world. The detailed map of your area comes on top of that.
+note The download is 130 MB with a map of the whole world. The detailed map of your area comes on top of that.
 note Built on the open source CoMaps engine. Atlas is not made or supported by the CoMaps project.
-new First beta. Offline maps, search and directions, laid out for the keys on your phone.
+new The screen stays on during directions, and the map has new, modern colours to choose from.
+was 1 0.1.0
 
 end
