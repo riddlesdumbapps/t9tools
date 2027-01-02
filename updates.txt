@@ -3,17 +3,18 @@ t9tools 1
 
 app com.t9tools.updater
 name T9Tools
-version 2.2
-code 6
+version 2.3
+code 7
 sdk 26
 size 161102
-sha256 499904681d2062963949e4e642766d418c47015e5be6d322f769010470aac4cb
-url https://github.com/riddlesdumbapps/t9tools/releases/download/t9tools-2.2/T9Tools-2.2.apk
+sha256 513b763be0b62e8f30de7437f0066d34c0a63bd83effcebf14a33002f8ff5b74
+url https://github.com/riddlesdumbapps/t9tools/releases/download/t9tools-2.3/T9Tools-2.3.apk
 date 2027-01-02
 about Keeps the T9Tools apps up to date
-new Much bigger pictures on every app's page
+new DAVx5 and MATVT are in the shop. DAVx5 syncs your online calendar with the phone. MATVT gives you a mouse pointer.
 was 4 2.0.1
 was 5 2.1
+was 6 2.2
 
 app com.t9tools.launchpad
 name Launchpad
