@@ -1,6 +1,39 @@
 t9tools 1
 # Betas, for people who turned them on in the T9Tools app. Written by updater/make-updates.py; don't edit it by hand.
 
+app com.t9tools.podbooth
+name Podbooth
+version 0.1.0
+code 1
+sdk 26
+size 1042861
+sha256 9f9f53e7da056346514d24661ebca40e6c8945af8c37aa4340b4c4816970fb42
+url https://github.com/riddlesdumbapps/t9tools/releases/download/podbooth-0.1.0/Podbooth-0.1.0.apk
+date 2027-01-02
+about Podcasts in a cozy recording booth
+tag Podcasts
+colors #3a1608 #a8400f #ffffff #3a1608
+icon icon-podbooth-e89731f1.webp
+line Your podcasts, in a cozy recording booth from the 80s.
+intro Every part of the app is a part of the booth. A lit sign says you're on air, a tape machine turns while you listen, and your shows stand on a shelf. Everything is on the D-pad, the numbers and the soft keys.
+pic podbooth-home-b0d50d84.webp Home, on air
+pic podbooth-play-229b9bcf.webp Playing, with turning reels
+pic podbooth-discover-cbb9312a.webp Discover
+pic podbooth-shelf-626ae0ec.webp Your shows on the shelf
+pic podbooth-show-a4fdf0c8.webp A show and its episodes
+pic podbooth-sound-e11a4744.webp The mixing desk
+feat Find something good | Discover has top picks with a word on why, and the 50 podcasts trending in your country, by topic if you like. Or search for a show or a person.
+feat Nine shows, nine keys | Shows you follow stand on a shelf. Press 1 to 9 to open one. A small light means there's a new episode.
+feat Listen your way | Faders change the speed, lift quiet voices, shorten long gaps and set a sleep timer. A speed can belong to one show.
+feat Ready without internet | The newest episode of each show comes in over Wi-Fi by itself, and is deleted once you've heard it. You can turn both off.
+feat Quick keys | 0 plays and pauses anywhere. Left and right jump, star marks a spot to come back to, and pound goes to the next part.
+feat Bring your shows | Podbooth can read the list (OPML) that many other podcast apps can save.
+note This is a beta: an early version to try out.
+note Trending lists and search come from Apple Podcasts. Podbooth is not made or supported by Apple.
+note No account, and no ads from us. The podcasts themselves can have ads.
+note The shows in these pictures are made up.
+new The first beta. Follow shows, find new ones on Discover, and listen with or without internet.
+
 app com.t9tools.atlas
 name Atlas
 version 0.2.0

@@ -149,6 +149,16 @@
   "sha256": "e1e20c0211d3fe6d3228e333790653d253505831c491cf022166b98acfe1a4f9",
   "size": 136149010
  },
+ "https://github.com/riddlesdumbapps/t9tools/releases/download/podbooth-0.1.0/Podbooth-0.1.0.apk": {
+  "abi": "",
+  "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
+  "code": 1,
+  "own": "0.1.0",
+  "pkg": "com.t9tools.podbooth",
+  "sdk": 26,
+  "sha256": "9f9f53e7da056346514d24661ebca40e6c8945af8c37aa4340b4c4816970fb42",
+  "size": 1042861
+ },
  "https://github.com/riddlesdumbapps/t9tools/releases/download/t9tools-2.0.1/T9Tools-2.0.1.apk": {
   "abi": "",
   "cert": "69ae0a8c4404505a9f852faabb4af073a0dfa37a1c63deb154b57414ed25625e",
