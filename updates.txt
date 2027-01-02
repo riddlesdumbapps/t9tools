@@ -3,16 +3,17 @@ t9tools 1
 
 app com.t9tools.updater
 name T9Tools
-version 2.1
-code 5
+version 2.2
+code 6
 sdk 26
 size 161102
-sha256 614340edd8f2a3be8fc291bc4d389b36ea32e89b9e3355295ce0ba3be5822de5
-url https://github.com/riddlesdumbapps/t9tools/releases/download/t9tools-2.1/T9Tools-2.1.apk
-date 2027-01-01
+sha256 499904681d2062963949e4e642766d418c47015e5be6d322f769010470aac4cb
+url https://github.com/riddlesdumbapps/t9tools/releases/download/t9tools-2.2/T9Tools-2.2.apk
+date 2027-01-02
 about Keeps the T9Tools apps up to date
-new Try apps early: turn on "Beta apps" in Settings
+new Much bigger pictures on every app's page
 was 4 2.0.1
+was 5 2.1
 
 app com.t9tools.launchpad
 name Launchpad
