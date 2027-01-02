@@ -74,7 +74,7 @@ public final class MainActivity extends FragmentActivity implements MapRendering
         catch (IOException e) { pages.add(new Page.Ask(this, "Storage trouble", "Atlas couldn't set up its folder. Is the phone's storage full?", "Close", this::finish)); redraw(); }
     }
     private void begin() {
-        if (ready || isDestroyed()) return; ready = true; MapLook.prepare();
+        if (ready || isDestroyed()) return; ready = true; MapLook.prepare(); BusStore.open();     // buses load in the background, so a stop picked on the map knows its buses
         if (!App.me.prefs.contains("streets")) { App.me.prefs.edit().putBoolean("streets", true).apply(); if ("en".equals(java.util.Locale.getDefault().getLanguage())) app.organicmaps.sdk.util.Config.TTS.setAnnounceStreets(true); }
         Framework.nativePlacePageActivationListener(this); RoutingController.get().attach(this); storage = MapManager.nativeSubscribe(this); App.me.gps().addListener(this);
         map = new MapView(this); map.setFocusable(false);

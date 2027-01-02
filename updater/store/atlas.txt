@@ -8,6 +8,8 @@ pic atlas-map-b84f9a9c.webp The map, offline
 pic atlas-route-e0605247.webp The whole route
 pic atlas-steps-8c721485.webp Every turn
 pic atlas-nearby-1a04621c.webp Nearby, closest first
+pic atlas-buses-10823399.webp Bus stops near you
+pic atlas-stop-2244d0bf.webp The next buses
 pic atlas-search-3708d3da.webp Search
 pic atlas-menu-c4c02796.webp The menu
 pic atlas-dark-c455fca0.webp Dark at night
@@ -16,8 +18,10 @@ feat Made for the keys | Search and Menu are on the soft keys. Arrows move the m
 feat A number for everything | Nearby is 2, Go home is 3, Saved places is 5. The same numbers work on the map and in the menu.
 feat Drive, walk or bike | See the whole route and every turn before you go. Turns can be spoken aloud if your phone has a voice set up.
 feat What's nearby | Food, gas, parking, pharmacies and more, with the closest first.
+feat Buses in B.C. | Download your town's BC Transit schedule once, and the next buses at your stop work without internet. With internet you also see live times, where BC Transit has them. Press Menu, then 8.
 feat Your kind of map | Pick Modern, Bright, High contrast or Paper atlas colours. The map and the menus turn dark at night, or stay the way you like.
 note This is a beta: an early version to try out. Directions can be wrong, so follow the road and its signs.
 note There is no live traffic. Map data is © OpenStreetMap contributors, and some places will be missing.
 note The download is 130 MB with a map of the whole world. The detailed map of your area comes on top of that.
+note Bus schedules and live times come from BC Transit's open data. BC Transit did not make or check Atlas. Buses can be early, late or cancelled.
 note Built on the open source CoMaps engine. Atlas is not made or supported by the CoMaps project.

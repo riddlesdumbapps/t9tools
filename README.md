@@ -12,7 +12,7 @@ Apps for keypad phones, made to be used without a touch screen. Everything works
 | [Nutrition Buddy](nutrition-buddy) | Food log, barcode scanning, fasting and keto | 4.0 |
 | [Pocketbook](pocketbook) | Spending, budgets and receipt scanning | 2.0 |
 | [Sidekick](sidekick) | Ask a question out loud, hear a short answer | 1.7.1 |
-| [Atlas](atlas) | Offline maps and directions | 0.1.1 (beta) |
+| [Atlas](atlas) | Offline maps and directions, with BC Transit times | 0.2.0 (beta) |
 
 The games, Dumb Mining, Dumb Snake and Dumb Bricks, are in [riddlesdumbapps](https://github.com/riddlesdumbapps/riddlesdumbapps).
 
@@ -36,7 +36,7 @@ The forum is at [t9tools.discourse.group](https://t9tools.discourse.group).
 [GPL-3.0](LICENSE), with these exceptions:
 
 - **Pigeon** is [AGPL-3.0](pigeon/LICENSE), like the Signal code it is built on. It is an independent app, not made or supported by Signal Messenger.
-- **Atlas** is built on the [CoMaps](https://github.com/comaps/comaps) engine, which is [Apache-2.0](atlas/LICENSE-CoMaps.txt). It is not made or supported by the CoMaps project. Its maps are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- **Atlas** is built on the [CoMaps](https://github.com/comaps/comaps) engine, which is [Apache-2.0](atlas/LICENSE-CoMaps.txt). It is not made or supported by the CoMaps project. Its maps are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Its bus times come from [BC Transit's open data](https://www.bctransit.com/open-data/terms-of-use/); BC Transit did not make or check it.
 - **Sidekick's woman's voice** (hfc_female) is CC BY-NC-SA 4.0: free to share with credit, not for sale. [Sources of both voices](sidekick/assets/voices/ABOUT.txt).
 - **Nutrition Buddy's food lists** contain information from [Open Food Facts](https://world.openfoodfacts.org) and are under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 - Fonts, icons and libraries made by others keep their own licences, in each app's `licenses` folder or README.

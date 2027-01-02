@@ -87,7 +87,7 @@ final class Pages {
         static void run(MainActivity a, int n) {
             switch (n) {
                 case 1: a.push(new Search(a, "")); break; case 2: a.push(new Near(a)); break; case 3: special(a, "home"); break; case 4: special(a, "work"); break; case 5: a.push(new Kept(a, "saved")); break;
-                case 6: a.push(new Kept(a, "recent")); break; case 7: a.push(new Maps(a, null)); break; case 8: a.push(new Gps(a)); break; case 9: a.push(new Settings(a)); break;
+                case 6: a.push(new Kept(a, "recent")); break; case 7: a.push(new Maps(a, null)); break; case 8: BusPages.start(a); break; case 9: a.push(new Settings(a)); break; case 10: a.push(new Gps(a)); break;
             }
         }
         /** Straight to directions when it's set, otherwise asks where it is. */
@@ -98,9 +98,9 @@ final class Pages {
         static void set(MainActivity a, String key) { a.picker = o -> keep(a, key, o); a.push(new Search(a, "")); }
         private static void keep(MainActivity a, String key, MapObject o) { Places.setOne(key, Places.of(o)); a.home(); a.say(key.equals("home") ? "Home is set. Press 3 to go there." : "Work is set. Press 4 to go there."); }
         @Override void fill(List<Row> r) {
-            Places.Place h = Places.one("home"), w = Places.one("work"); int n = 1; String[] t = {"Search", "Nearby", "Go home", "Go to work", "Saved places", "Recent", "My maps", "GPS check", "Settings"};
-            String[] s = {"", "Food, gas, parking and more", h == null ? "Not set yet" : h.name, w == null ? "Not set yet" : w.name, "", "", "Download and update", "", ""};
-            for (int i = 0; i < 9; i++) { int k = n++; r.add(new Row(t[i]).sub(s[i]).does(() -> run(a, k))); }
+            Places.Place h = Places.one("home"), w = Places.one("work"); int n = 1; String[] t = {"Search", "Nearby", "Go home", "Go to work", "Saved places", "Recent", "My maps", "Buses", "Settings", "GPS check"};
+            String[] s = {"", "Food, gas, parking and more", h == null ? "Not set yet" : h.name, w == null ? "Not set yet" : w.name, "", "", "Download and update", "BC Transit stops and times", "", ""};
+            for (int i = 0; i < t.length; i++) { int k = n++; r.add(new Row(t[i]).sub(s[i]).does(() -> run(a, k))); }
         }
         @Override float h(Row r) { return r.sub.isEmpty() ? 28 : 39; }
         @Override float top0(G g) { super.top0(g); g.text("Numbers work from the map too", 228, 20.5f, 11.5f, false, g.look.soft, G.RIGHT); return 30; }
@@ -207,6 +207,7 @@ final class Pages {
     static final class More extends Page.Listing {
         private final Card c; More(MainActivity a, Card c) { super(a, c.p.name); this.c = c; }
         @Override void fill(List<Row> r) {
+            BusStore.Spot bus = BusPages.at(c.p); if (bus != null) r.add(new Row("Next buses").sub(bus.name).does(() -> a.push(new BusPages.Stop(a, bus))));
             if (!c.phone.isEmpty()) r.add(new Row("Call").sub(c.phone).does(() -> a.open(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(c.phone))))));
             r.add(new Row("Text this place").sub("Name and a map link").does(() -> { String u = String.format(Locale.US, "https://www.openstreetmap.org/?mlat=%.5f&mlon=%.5f#map=17/%.5f/%.5f", c.p.lat, c.p.lon, c.p.lat, c.p.lon); a.open(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")).putExtra("sms_body", c.p.name + (c.p.about.isEmpty() ? "" : ", " + c.p.about) + "\n" + u)); }));
             r.add(new Row("This is home").does(() -> { Places.setOne("home", c.p); a.pop(); a.say("Home is set. Press 3 on the map to go there."); })); r.add(new Row("This is work").does(() -> { Places.setOne("work", c.p); a.pop(); a.say("Work is set. Press 4 on the map to go there."); }));

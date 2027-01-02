@@ -1,4 +1,4 @@
-# Atlas 0.1.1 (beta)
+# Atlas 0.2.0 (beta)
 
 Offline maps and directions for the Sonim XP3+ 5G (X320), by keypad only. Part of T9Tools by riddlesdumbapps.
 Package com.t9tools.atlas. Our own screens (the `atlas/` folder) on the CoMaps map engine (Apache 2.0).
@@ -49,3 +49,28 @@ Not tried yet: 0.1.1 on the phone, and spoken turns with the phone closed there.
 ## Map server
 The beta downloads maps from CoMaps' servers, which volunteers run. CoMaps' docs (`docs/DEPLOY_OWN_MAP_SERVER.md`) say a
 fork will want its own map server, so settle that with CoMaps, or host our own, before a finished version.
+
+## Buses (0.2.0)
+Stops, next buses, live times and notices from BC Transit's open data. Four new files, plus small hooks in `Pages.java` (Menu 8,
+"Next buses" under More) and one in `MainActivity.begin()`:
+- `BusData.java`: turns a GTFS zip into one small file and answers "what's next at this stop". Plain Java.
+- `BusLive.java`: reads GTFS-realtime (delays, cancelled trips, skipped stops, notices) without a library. Plain Java.
+- `BusStore.java`: the 35 downloads (several towns can share one), downloading, saved stops. `BusPages.java`: the screens.
+
+Things to know:
+- Schedules end: in January 2027 they ran to somewhere between March and December. On Wi-Fi, Atlas replaces one that's a week old or
+  about to end when Buses is opened. Past its end it says so and shows no times. Victoria's is 13 MB with a million rows.
+- The live feed leaves out stops a bus has already passed, so news that starts after a stop means the bus left it (`GONE`).
+- Checked against the real feeds on 2027-01-01 at 8 PM: nearly every live trip was in the schedules. It was a holiday evening, so many
+  towns had no buses out and their live times are still unseen.
+- B.C. stopped changing its clocks in 2026, so `BusData.zone()` uses fixed offsets (UTC-7, Cranbrook area UTC-6) instead of the
+  phone's own time zone rules, which may be older.
+- Terms: https://www.bctransit.com/open-data/terms-of-use/. Say that BC Transit is the source (Atlas does, under "About these
+  times"), and never use its logo or marks. They can change the terms or take the licence back. Whoever shares the data agrees to
+  cover BC Transit for claims that come from it.
+
+Tests, on a computer: put GTFS zips named by operator id (48.zip) in a folder, compile `BusData.java`, `BusLive.java` and
+`bus-tests/BusTest.java`, run `com.t9tools.atlas.BusTest <folder>`, then `python3 -I bus-tests/check.py <folder>`, which works out
+the same departures a second way (paths under /tmp/bus are written in). `bus-tests/server.py` stands in for BC Transit on an
+emulator, with real schedules moved to today and made-up live times: x64 build, `adb reverse tcp:8077 tcp:8077`, and the preference
+`BusSite` set to `http://127.0.0.1:8077/`.
