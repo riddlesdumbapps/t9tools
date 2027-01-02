@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Every screen, driven by the D-pad, OK, Back and the soft keys. The look is the T9Tools website's: its yellow, its lettering, its drawn phone. */
 final class App {
-    static final String VERSION = "2.1.1";
+    static final String VERSION = "2.2";
     static final int UP = 10, DOWN = 11, LEFT = 12, RIGHT = 13, OK = 14, BACK = 15, STAR = 16, POUND = 17, SOFT = 20;      // SOFT + 0, 1, 2: left, middle, right
     static final int SHOP = 0, DETAIL = 1, SETTINGS = 2, PICK = 3, LIST = 4, PHOTO = 5;
     static final int SUN = 0xFFFFC91F, BLACK = 0xFF16140F, WHITE = 0xFFFFFFFF, BLUE = 0xFF1B62BE;
@@ -307,6 +307,9 @@ final class App {
         float k = w / 340; g.photo("lid", x - 24 * k, y - 24 * k, 388 * k, 623 * k, 0); float sx = x + 55.5f * k, sy = y + 66.9f * k, sw = 229 * k, sh = 407.3f * k;
         if (file != null && g.photo(file, sx, sy, sw, sh, 1)) return; g.fade(sx, sy, sw, sh, e.colors[0], e.colors[1]); float z = sw * .42f; icon(e, sx + (sw - z) / 2, sy + (sh - z) / 2, z);
     }
+    private void shot(Catalog.Entry e, String file, float x, float y, float w, float h) {
+        if (!g.photo(file, x, y, w, h, 8)) { g.round(x, y, w, h, 8, e.colors[1]); icon(e, x + w / 2 - 24, y + h / 2 - 24, 48); } g.outline(x, y, w, h, 8, .7f, 0x66808080);
+    }
     private void icon(Catalog.Entry e, float x, float y, float z) {
         if (!e.icon.isEmpty() && g.photo(e.icon, x, y, z, z, z * .22f)) return; g.round(x, y, z, z, z * .22f, e.colors[0]); g.text(e.name.substring(0, 1), x + z / 2, y + z * .69f, z * .55f, WIDE, e.colors[2], Gfx.CENTER);
     }
@@ -429,11 +432,12 @@ final class App {
         if (!e.by.isEmpty()) { say("\u2022 Made by " + e.by + ", not by T9Tools. It comes straight from their own page on GitHub.", 14, T, true, false); gap(5, true); }
         gap(5, true); say("Version " + e.called() + " \u00b7 " + Catalog.size(e.size), 12.5f, T, true, true); if (!e.date.isEmpty()) say("Released " + date(e.date), 12.5f, T, true, true); gap(14, true);
     }
-    private float SW = 92;
+    /** The pictures on an app's page have no phone drawn around them, so they can be as large as the screen allows: one fills it when it's chosen. */
+    private static final float SHOT = 854 / 480f; private float SW = 92;
     private void drawDetail() {
         Catalog.Entry e = onRow(); int c = host.code(e.pkg), fg = e.colors[2]; boolean up = updates.contains(e); Job.Item j = job == null ? null : job.find(e.pkg); boolean busy = j != null && !j.over(), pics = !e.pics.isEmpty(); write(e, j);
         int nf = e.game ? Gfx.GAME : WIDE; float view = H - TOP, nz = e.game ? 32 : 23; while (g.measure(e.name, nz, nf) > W - 80 && nz > 13) nz -= .5f; List<String> ls = wrap(g, line(e), W - 24, 14.5f, T);
-        float by = 64 + ls.size() * 18 + 8, sy = by + 34 + 22; heroEnd = sy + (pics ? 6 + SW * LID + 24 : 4); if (pics) { SW = Math.max(76, Math.min(104, (view - sy - 6 - 24) / LID)); heroEnd = sy + 6 + SW * LID + 24; } strip = Math.max(0, heroEnd - view); float total = heroEnd; for (Line q : words) total += q.lh; detailMost = Math.max(0, total - view);
+        float by = 64 + ls.size() * 18 + 8, sy = by + 34 + 22; heroEnd = sy + (pics ? 6 + SW * LID + 24 : 4); if (pics) { SW = Math.min(W - 48, (view - 6 - 3 - 24) * 480 / 854); heroEnd = sy + 6 + SW * SHOT + 24; } strip = Math.max(0, heroEnd - view); float total = heroEnd; for (Line q : words) total += q.lh; detailMost = Math.max(0, total - view);
         if (row == 1) scroll = Math.min(strip, detailMost); limit(view, total); float y = TOP - at; g.clip(0, TOP, W, view); g.fade(0, y, W, heroEnd, e.colors[0], e.colors[1]);
         icon(e, 12, y + 10, 46); g.text(e.name, 67, y + (e.game ? 33 : 31), nz, nf, fg, Gfx.LEFT); g.text(fit(e.by.isEmpty() ? e.tag : e.tag + " by " + e.by, W - 79, 13, T), 67, y + 50, 13, T, e.game ? WHITE == fg ? fg : e.colors[0] == 0xFF0A0C1C ? WHITE : fg : fg, Gfx.LEFT); int body = e.colors[0] == 0xFF0A0C1C ? WHITE : fg;
         for (int i = 0; i < ls.size(); i++) g.text(ls.get(i), 12, y + 76 + i * 18, 14.5f, T, body, Gfx.LEFT);
@@ -443,8 +447,8 @@ final class App {
         String m = c > 0 && !host.ours(e.pkg) ? "Not our copy, so it can't be updated here" : up ? "You have " + e.label(c, host.version(e.pkg)) + " \u00b7 " + Catalog.size(e.size) : c == 0 ? "Version " + e.called() + " \u00b7 " + Catalog.size(e.size) + " \u00b7 free" : c > e.code ? "Newer than the one on GitHub" : "Version " + e.label(c, host.version(e.pkg)) + " \u00b7 up to date"; g.text(fit(m, W - 24, 12.5f, T), W / 2, by + 49, 12.5f, T, body, Gfx.CENTER);
         if (pics) {
             float step = SW + 14, n = e.pics.size(), all = n * step - 14 + 24, side = Math.max(0, Math.min(all - W, pic * step + 12 + SW / 2 - W / 2)); sideAt = glide(sideAt, side); sy += y + 6;
-            for (int i = 0; i < n; i++) { float x = 12 + i * step - sideAt; if (x > W + step || x < -2 * step) continue; phone(e, e.pics.get(i)[0], x, sy, SW); if (row == 1 && i == pic) g.outline(x - 4, sy - 4, SW + 8, SW * LID + 8, 16, 2.5f, e.colors[0] == 0xFF0A0C1C ? SUN : fg); taps.add(new float[]{x, sy, SW, SW * LID, 100 + i}); }
-            g.text(fit(e.pics.get(pic)[1], W - 24, 13, B), W / 2, sy + SW * LID + 17, 13, B, body, Gfx.CENTER);
+            for (int i = 0; i < n; i++) { float x = 12 + i * step - sideAt; if (x > W + step || x < -2 * step) continue; shot(e, e.pics.get(i)[0], x, sy, SW, SW * SHOT); if (row == 1 && i == pic) g.outline(x - 3.5f, sy - 3.5f, SW + 7, SW * SHOT + 7, 11, 2.5f, e.colors[0] == 0xFF0A0C1C ? SUN : fg); taps.add(new float[]{x, sy, SW, SW * SHOT, 100 + i}); }
+            g.text(fit(e.pics.get(pic)[1], W - 24, 13, B), W / 2, sy + SW * SHOT + 17, 13, B, body, Gfx.CENTER);
         }
         y += heroEnd; for (Line q : words) {
             if (y + q.lh >= TOP && y <= H) { if (q.band) g.rect(0, y, W, q.lh + .6f, BAND); if (q.s != null) { boolean t = q.s.startsWith("\t"); if (q.dot && !t) g.dot(16, y + q.lh - q.z * .68f, 2, INK); g.text(t ? q.s.substring(1) : q.s, q.dot ? 24 : 12, y + q.lh - q.z * .32f, q.z, q.font, q.soft ? SOFTER : INK, Gfx.LEFT); } } y += q.lh;

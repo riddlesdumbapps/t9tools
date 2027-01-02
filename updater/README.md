@@ -12,7 +12,7 @@ Nothing is ever sent, apart from the requests for these files.
 
 ## The store
 
-The front page lists every app like the website's page with all the apps: the drawn phone with the app on it, its icon, name and one line. Up and Down go from app to app (hold the key to go on). An app's page has its own colours, its pictures (OK opens one over the whole screen), the full description and what's good to know. "My apps" on the left soft key is the short list with what's installed and what's new.
+The front page lists every app like the website's page with all the apps: the drawn phone with the app on it, its icon, name and one line. Up and Down go from app to app (hold the key to go on). An app's page has its own colours, its pictures as large as fit, with no phone around them (OK opens one over the whole screen), the full description and what's good to know. "My apps" on the left soft key is the short list with what's installed and what's new.
 
 The words and pictures are in `store/`, one text file per app, and `make-updates.py` puts them in `updates.txt`. So a new picture or a better description reaches phones without a new version of this app. The words are: `app`, `tag`, `colors` (top, bottom, text, text on the button), `game`, `icon`, `line`, `intro`, `pic <file> <caption>`, `feat <title> | <words>` and `note`. Pictures are WebP, 480x854, icons 144x144. After changing one, run `store/name.py`: a picture's name ends in a piece of its checksum, and phones keep it for good under that name.
 
@@ -23,7 +23,7 @@ The lettering is Archivo and, for the games, Jersey 10, both under the SIL Open 
 ## First install
 From a computer, like the other apps, and with the switch Android wants turned on at the same time:
 
-    adb install -r T9Tools-2.1.1.apk
+    adb install -r T9Tools-2.2.apk
     adb shell appops set com.t9tools.updater REQUEST_INSTALL_PACKAGES allow
 
 Without the second line the app opens Android's own screen for it. On a plain Android 14 that screen's switch can't be reached with the arrows, only with a Tab key. Apps put on with `adb install -r -i com.t9tools.updater <file>.apk` can be updated without a question from the start.
